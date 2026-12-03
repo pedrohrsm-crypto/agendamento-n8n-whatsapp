@@ -1,0 +1,43 @@
+.titulo {
+  font-size: var(--texto-titulo);
+}
+
+.apoio {
+  color: var(--cor-texto-suave);
+  margin: var(--espaco-2) 0 var(--espaco-6);
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+
+.cartao {
+  background: var(--cor-superficie);
+  border: 0.0625rem solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: var(--espaco-4);
+}
+
+.nome {
+  font-size: var(--texto-grande);
+}
+
+.especialidade {
+  color: var(--cor-texto-suave);
+  margin: var(--espaco-1) 0 var(--espaco-3);
+}
+
+.servicos {
+  margin: 0;
+  padding-left: var(--espaco-4);
+}
+
+.duracao {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-pequeno);
+}
