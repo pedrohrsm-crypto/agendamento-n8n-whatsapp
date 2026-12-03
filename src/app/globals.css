@@ -1,0 +1,113 @@
+/* Tokens de cor, tipografia e espaço. Tamanhos em rem. As páginas (F3) usam só estas variáveis. */
+:root {
+  --cor-fundo: #f6f7f9;
+  --cor-superficie: #ffffff;
+  --cor-texto: #1f2933;
+  --cor-texto-suave: #52606d;
+  --cor-primaria: #0b5cad;
+  --cor-primaria-texto: #ffffff;
+  --cor-borda: #cbd2d9;
+  --cor-foco: #b45309;
+  --cor-erro: #b42318;
+  --cor-sucesso: #166534;
+
+  --fonte-base: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --texto-pequeno: 0.875rem;
+  --texto-base: 1rem;
+  --texto-grande: 1.25rem;
+  --texto-titulo: 1.75rem;
+  --altura-linha: 1.5;
+
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 0.75rem;
+  --espaco-4: 1rem;
+  --espaco-6: 1.5rem;
+  --espaco-8: 2rem;
+
+  --raio: 0.5rem;
+  --largura-maxima: 64rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cor-fundo: #11161c;
+    --cor-superficie: #1b232c;
+    --cor-texto: #e4e7eb;
+    --cor-texto-suave: #b0b8c1;
+    --cor-primaria: #7cb8f2;
+    --cor-primaria-texto: #0b1a2a;
+    --cor-borda: #3e4c59;
+    --cor-foco: #fbbf24;
+    --cor-erro: #fda29b;
+    --cor-sucesso: #86efac;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-base);
+  font-size: var(--texto-base);
+  line-height: var(--altura-linha);
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0;
+}
+
+a {
+  color: var(--cor-primaria);
+}
+
+:focus-visible {
+  outline: 0.1875rem solid var(--cor-foco);
+  outline-offset: 0.125rem;
+}
+
+.conteudo {
+  width: 100%;
+  max-width: var(--largura-maxima);
+  margin: 0 auto;
+  padding: var(--espaco-6) var(--espaco-4);
+}
+
+.cabecalho {
+  background: var(--cor-superficie);
+  border-bottom: 0.0625rem solid var(--cor-borda);
+}
+
+.cabecalho__marca {
+  font-size: var(--texto-grande);
+  font-weight: 700;
+  margin: 0;
+}
+
+.pular-conteudo {
+  position: absolute;
+  left: var(--espaco-2);
+  top: -4rem;
+  padding: var(--espaco-2) var(--espaco-3);
+  background: var(--cor-superficie);
+  border: 0.0625rem solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.pular-conteudo:focus {
+  top: var(--espaco-2);
+}
