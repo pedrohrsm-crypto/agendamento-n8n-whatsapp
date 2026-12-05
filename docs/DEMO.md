@@ -43,7 +43,7 @@ Node 22 (a mesma versão do CI), comando de build `npm run build` e instalação
   Agora o `next.config.mjs` usa `outputFileTracingIncludes` (`'/**': ['./src/db/migrations/*.sql']`). Escolhido em vez de
   embutir o SQL em módulo TS gerado por ser uma linha, sem passo de geração e sem segunda cópia das migrations; a guarda
   `src/db/rastreio-migrations.test.ts` faz um build e reprova se qualquer rota que carrega o banco não listar todos os `.sql`.
-- `engines.node` é `22.x` (antes `>=22`, e a Vercel subia para Node 26): o projeto da Vercel precisa estar em Node 22.
+- `engines.node` é `22.x` (antes `>=22`, e a Vercel subia para Node 26). A Vercel lê esse campo, então **não há passo manual de Node no painel**.
 - `next start` nesse modo foi percorrido em 360 px e 1280 px, sem rolagem horizontal (capturas em
   `docs/capturas/demo-*.png`).
 

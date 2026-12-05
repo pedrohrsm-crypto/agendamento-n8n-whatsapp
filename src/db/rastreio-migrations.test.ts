@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { readdirSync, readFileSync, rmSync } from 'node:fs'
+import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 
@@ -27,11 +27,18 @@ rmSync(distDir, { recursive: true, force: true })
 
 describe('rastreio de arquivos da Vercel', () => {
   it('toda rota que abre o banco leva as migrations junto', () => {
-    execFileSync('npx', ['next', 'build'], {
-      cwd: raiz,
-      env: { ...process.env, VERCEL: '1', NEXT_DIST_DIR: distNome, NODE_ENV: 'production' },
-      stdio: 'pipe',
-    })
+    // O `next build` com outro distDir reescreve o `tsconfig.json` versionado: guarda o original e o devolve.
+    const tsconfig = join(raiz, 'tsconfig.json')
+    const tsconfigOriginal = readFileSync(tsconfig)
+    try {
+      execFileSync('npx', ['next', 'build'], {
+        cwd: raiz,
+        env: { ...process.env, VERCEL: '1', NEXT_DIST_DIR: distNome, NODE_ENV: 'production' },
+        stdio: 'pipe',
+      })
+    } finally {
+      writeFileSync(tsconfig, tsconfigOriginal)
+    }
     const migrations = readdirSync(join(raiz, 'src', 'db', 'migrations')).filter((n) => n.endsWith('.sql'))
     expect(migrations.length).toBeGreaterThan(0)
 
