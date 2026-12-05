@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { demoSomenteLeitura } from '@/lib/demo'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -23,6 +24,11 @@ export default function LayoutRaiz({ children }: Readonly<{ children: React.Reac
             <p className="cabecalho__marca">Estúdio — agendamento</p>
           </div>
         </header>
+        {demoSomenteLeitura() ? (
+          <div className="aviso-demo" data-testid="aviso-demo">
+            <p className="conteudo">Demonstração somente leitura, com dados fictícios: navegue pelas telas; para reservar, rode localmente.</p>
+          </div>
+        ) : null}
         <main id="principal" className="conteudo">
           {children}
         </main>
