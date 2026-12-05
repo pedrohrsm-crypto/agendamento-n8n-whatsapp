@@ -36,8 +36,14 @@ Node 22 (a mesma versão do CI), comando de build `npm run build` e instalação
 
 ## Como foi provado
 - `VERCEL=1 DEMO_SOMENTE_LEITURA=1 npm run build` passa; o `better-sqlite3` traz os binários prontos em
-  `prebuilds/` e o `linux-x64.node` entra no rastreio de arquivos (`.nft.json`) de todas as rotas, então
-  não foi preciso `outputFileTracingIncludes` (o `serverExternalPackages` do `next.config.mjs` basta).
+  `prebuilds/` e o `linux-x64.node` entra no rastreio de arquivos (`.nft.json`) de todas as rotas (o
+  `serverExternalPackages` do `next.config.mjs` basta para o driver).
+- **Correção #20 (erro 500 na primeira publicação):** as migrations são lidas do disco em tempo de execução
+  (`src/db/migrar.ts`) e os `.sql` não entravam no pacote da função (`ENOENT ... scandir '/var/task/src/db/migrations'`).
+  Agora o `next.config.mjs` usa `outputFileTracingIncludes` (`'/**': ['./src/db/migrations/*.sql']`). Escolhido em vez de
+  embutir o SQL em módulo TS gerado por ser uma linha, sem passo de geração e sem segunda cópia das migrations; a guarda
+  `src/db/rastreio-migrations.test.ts` faz um build e reprova se qualquer rota que carrega o banco não listar todos os `.sql`.
+- `engines.node` é `22.x` (antes `>=22`, e a Vercel subia para Node 26): o projeto da Vercel precisa estar em Node 22.
 - `next start` nesse modo foi percorrido em 360 px e 1280 px, sem rolagem horizontal (capturas em
   `docs/capturas/demo-*.png`).
 
