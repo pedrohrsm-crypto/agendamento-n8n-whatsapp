@@ -1,0 +1,38 @@
+{
+  "id": "registro-falhas",
+  "name": "Registro de falhas",
+  "active": false,
+  "nodes": [
+    {
+      "id": "a4000000-0000-4000-8000-000000000001",
+      "name": "Falha em outro fluxo",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "parameters": {}
+    },
+    {
+      "id": "a4000000-0000-4000-8000-000000000002",
+      "name": "Registrar falha no app",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [320, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.APP_URL}}/api/n8n/falhas",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "x-chave-n8n", "value": "={{$env.N8N_CHAVE_APP}}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ origem: 'n8n', fluxo: $json.workflow.name, mensagem: $json.execution.error.message, detalhe: { no: $json.execution.lastNodeExecuted, execucao: $json.execution.id, modo: $json.execution.mode } }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Falha em outro fluxo": { "main": [[{ "node": "Registrar falha no app", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
