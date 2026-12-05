@@ -1,9 +1,12 @@
+import { bloquearEscritaNaDemo } from '@/lib/demo'
 import { validarReagendamento } from '@/dominio/validacao'
 import { contextoDoApp, corpoDaFalha, reagendar } from '@/servicos/agendamentos'
 
 export const dynamic = 'force-dynamic'
 
 export async function POST(request: Request, ctx: { params: Promise<{ token: string }> }): Promise<Response> {
+  const demo = bloquearEscritaNaDemo()
+  if (demo) return demo
   const { token } = await ctx.params
   let corpo: unknown
   try {

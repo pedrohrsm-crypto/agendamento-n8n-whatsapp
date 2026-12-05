@@ -113,6 +113,16 @@ a {
   margin: 0;
 }
 
+.aviso-demo {
+  background: var(--cor-aviso-fundo);
+  border-bottom: 0.0625rem solid var(--cor-aviso-borda);
+}
+
+.aviso-demo p {
+  margin: 0 auto;
+  font-size: var(--texto-pequeno);
+}
+
 .pular-conteudo {
   position: absolute;
   left: var(--espaco-2);

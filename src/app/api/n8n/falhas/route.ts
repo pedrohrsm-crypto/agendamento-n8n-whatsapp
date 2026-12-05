@@ -1,5 +1,6 @@
 import { obterBanco } from '@/db/conexao'
 import { registrarFalha, type OrigemFalha } from '@/db/falhas'
+import { bloquearEscritaNaDemo } from '@/lib/demo'
 import { exigirChaveN8n, lerJson } from '../autenticacao'
 
 export const dynamic = 'force-dynamic'
@@ -7,6 +8,8 @@ export const dynamic = 'force-dynamic'
 const ORIGENS: readonly OrigemFalha[] = ['app', 'n8n', 'whatsapp', 'agenda']
 
 export async function POST(request: Request): Promise<Response> {
+  const demo = bloquearEscritaNaDemo()
+  if (demo) return demo
   const negado = exigirChaveN8n(request)
   if (negado) return negado
   const lido = await lerJson(request)

@@ -36,12 +36,16 @@ export async function chamarApi<T>(url: string, init?: RequestInit): Promise<Res
     if (!corpoLegivel) return { ok: false, erro: { status: resposta.status, codigo: 'resposta_invalida', mensagem: MENSAGEM_GENERICA } }
     return { ok: true, dados: corpo as T }
   }
+  // Dois formatos: `{ erro: 'codigo', mensagem }` (API pública) e `{ erro: { codigo, mensagem } }` (modo demonstração).
+  const aninhado = typeof objeto.erro === 'object' && objeto.erro !== null ? (objeto.erro as Record<string, unknown>) : {}
+  const codigo = typeof objeto.erro === 'string' ? objeto.erro : aninhado.codigo
+  const mensagem = typeof objeto.mensagem === 'string' ? objeto.mensagem : aninhado.mensagem
   return {
     ok: false,
     erro: {
       status: resposta.status,
-      codigo: typeof objeto.erro === 'string' ? objeto.erro : 'desconhecido',
-      mensagem: typeof objeto.mensagem === 'string' ? objeto.mensagem : MENSAGEM_GENERICA,
+      codigo: typeof codigo === 'string' ? codigo : 'desconhecido',
+      mensagem: typeof mensagem === 'string' ? mensagem : MENSAGEM_GENERICA,
       erros: typeof objeto.erros === 'object' && objeto.erros !== null ? (objeto.erros as Record<string, string>) : undefined,
     },
   }

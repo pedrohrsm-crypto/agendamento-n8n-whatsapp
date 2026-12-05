@@ -253,7 +253,7 @@ test('o painel público não mostra o telefone, o nome nem o token da reserva in
   for (const proibido of [telefone, telefone.slice(1), nome, token]) expect(html).not.toContain(proibido)
   await semRolagemHorizontal(page)
 
-  // O texto gravado e enviado continua com o link de verdade (só a exibição é mascarada).
+  // A reserva continua acessível pelo token de verdade: a máscara vale só para a exibição do painel.
   const detalhe = await request.get(`/api/agendamentos/${token}`)
   expect(detalhe.status()).toBe(200)
 })

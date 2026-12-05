@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { obterBanco } from '@/db/conexao'
+import { TOKEN_RESERVA_DEMO } from '@/db/seed-demo'
 import { listarProfissionaisComServicos } from '@/db/profissionais'
+import { demoSomenteLeitura } from '@/lib/demo'
 import styles from './page.module.css'
 
 // Lê o banco a cada requisição: a lista vem dos dados, não do build.
@@ -21,6 +23,12 @@ export default function PaginaInicial() {
     <>
       <h1 className={styles.titulo}>Nossos profissionais</h1>
       <p className={styles.apoio}>Escolha com quem você quer agendar.</p>
+      {demoSomenteLeitura() ? (
+        <p className={styles.apoio} data-testid="atalhos-demo">
+          Na demonstração: <Link href={`/reserva/${TOKEN_RESERVA_DEMO}`}>ver uma reserva de exemplo</Link> ·{' '}
+          <Link href="/painel">abrir o painel</Link>
+        </p>
+      ) : null}
 
       {profissionais.length === 0 ? (
         <p role="status">Nenhum profissional cadastrado no momento.</p>
