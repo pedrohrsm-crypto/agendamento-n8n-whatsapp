@@ -3,6 +3,7 @@ import { ErroAgendaExterna, type AgendaExterna, type Bloqueio } from './tipos'
 
 export const URL_FREEBUSY = 'https://www.googleapis.com/calendar/v3/freeBusy'
 export const TITULO_OCUPADO = 'Ocupado (Google Agenda)'
+const TIMEOUT_MS = 10_000
 
 export type Buscador = (entrada: string, init: RequestInit) => Promise<Response>
 
@@ -41,6 +42,7 @@ export function criarAgendaGoogle(token: string, buscar: Buscador = (u, i) => fe
         resposta = await buscar(URL_FREEBUSY, {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(TIMEOUT_MS),
           body: JSON.stringify({
             timeMin: de.toISOString(),
             timeMax: ate.toISOString(),

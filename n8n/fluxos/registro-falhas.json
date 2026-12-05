@@ -26,7 +26,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ origem: 'n8n', fluxo: $json.workflow.name, mensagem: $json.execution.error.message, detalhe: { no: $json.execution.lastNodeExecuted, execucao: $json.execution.id, modo: $json.execution.mode } }) }}",
+        "jsonBody": "={{ JSON.stringify({ origem: 'n8n', fluxo: $json.workflow.name, mensagem: $json.execution?.error?.message ?? $json.trigger?.error?.message ?? 'Erro sem mensagem', detalhe: { no: $json.execution?.lastNodeExecuted, execucao: $json.execution?.id, modo: $json.execution?.mode, erro: $json.execution?.error?.message ?? $json.trigger?.error?.message } }) }}",
         "options": {}
       }
     }

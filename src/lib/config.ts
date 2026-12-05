@@ -59,6 +59,11 @@ export function lerConfig(env: Ambiente = process.env): Config {
     avisos,
   )
 
+  const chaveApp = ler(env, 'N8N_CHAVE_APP')
+  if (chaveApp === null || chaveApp === CHAVE_N8N_PADRAO) {
+    avisos.push('N8N_CHAVE_APP usa a chave padrão de demonstração; defina uma chave própria fora da demonstração.')
+  }
+
   return {
     caminhoBanco: ler(env, 'DATABASE_PATH') ?? 'data/app.db',
     urlApp: (ler(env, 'APP_URL') ?? 'http://localhost:3000').replace(/\/+$/, ''),
@@ -70,7 +75,7 @@ export function lerConfig(env: Ambiente = process.env): Config {
     },
     n8n: {
       urlWebhook: ler(env, 'N8N_WEBHOOK_URL')?.replace(/\/+$/, '') ?? null,
-      chaveApp: ler(env, 'N8N_CHAVE_APP') ?? CHAVE_N8N_PADRAO,
+      chaveApp: chaveApp ?? CHAVE_N8N_PADRAO,
     },
     avisos,
   }

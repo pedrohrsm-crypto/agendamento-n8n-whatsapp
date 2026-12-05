@@ -85,9 +85,13 @@ describe('fluxos do n8n', () => {
     const [envio] = noDoTipo(f, 'n8n-nodes-base.httpRequest')
     expect(envio?.parameters.url).toBe('={{$env.APP_URL}}/api/n8n/falhas')
     const corpo = String(envio?.parameters.jsonBody)
-    for (const parte of ["origem: 'n8n'", 'workflow.name', 'error.message', 'lastNodeExecuted']) {
+    for (const parte of ["origem: 'n8n'", 'workflow.name', 'lastNodeExecuted']) {
       expect(corpo).toContain(parte)
     }
+    // A mensagem tem fallback (erro de execução ou de gatilho) e o detalhe repete o mesmo erro.
+    expect(corpo).toMatch(/mensagem: \$json\.execution\?\.error\?\.message \?\? \$json\.trigger\?\.error\?\.message/)
+    expect(corpo).toMatch(/erro: \$json\.execution\?\.error\?\.message \?\? \$json\.trigger\?\.error\?\.message/)
+    expect(corpo).not.toMatch(/\$json\.execution\.error/)
   })
 
   it('os três fluxos principais têm errorWorkflow = registro-falhas; ele mesmo não tem', () => {
@@ -157,9 +161,12 @@ describe('docker-compose.yml e importação', () => {
     expect(compose).not.toMatch(/^\s*WHATSAPP_TOKEN:\s*[^$\s]/m)
   })
 
-  it('o script importa, ativa e só então sobe o n8n', () => {
+  it('o script importa, ativa só os 3 principais (nunca o registro-falhas) e só então sobe o n8n', () => {
     const i = importar.indexOf('import:workflow')
-    const a = importar.indexOf('update:workflow --all --active=true')
+    const a = importar.indexOf('update:workflow --id=')
+    expect(importar).not.toContain('--all')
+    expect(importar).toMatch(/for id in confirmacao lembretes reagendamento-cancelamento/)
+    expect(importar).not.toMatch(/for id in[^\n]*registro-falhas/)
     const s = importar.indexOf('exec n8n start')
     expect(i).toBeGreaterThanOrEqual(0)
     expect(a).toBeGreaterThan(i)
