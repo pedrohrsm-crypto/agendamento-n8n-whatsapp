@@ -72,3 +72,40 @@ describe('lerConfig', () => {
     expect(c.n8n.urlWebhook).toBe('http://n8n:5678/webhook')
   })
 })
+
+describe('lerConfig: demonstração pública', () => {
+  it('sem DEMO_SOMENTE_LEITURA nada muda: banco em data/app.db e demo desligada', () => {
+    const c = lerConfig({})
+    expect(c.demo.somenteLeitura).toBe(false)
+    expect(c.caminhoBanco).toBe('data/app.db')
+  })
+
+  it('aceita 1, true e sim; qualquer outro valor deixa a demonstração desligada', () => {
+    for (const valor of ['1', 'true', 'TRUE', 'sim']) expect(lerConfig({ DEMO_SOMENTE_LEITURA: valor }).demo.somenteLeitura, valor).toBe(true)
+    for (const valor of ['0', 'false', '', 'talvez']) expect(lerConfig({ DEMO_SOMENTE_LEITURA: valor }).demo.somenteLeitura, valor).toBe(false)
+  })
+
+  it('demonstração ou VERCEL põem o banco em /tmp/app.db; DATABASE_PATH explícito vence', () => {
+    expect(lerConfig({ DEMO_SOMENTE_LEITURA: '1' }).caminhoBanco).toBe('/tmp/app.db')
+    expect(lerConfig({ VERCEL: '1' }).caminhoBanco).toBe('/tmp/app.db')
+    expect(lerConfig({ VERCEL: '1', DEMO_SOMENTE_LEITURA: '1', DATABASE_PATH: 'data/e2e-demo.db' }).caminhoBanco).toBe('data/e2e-demo.db')
+  })
+
+  it('na demonstração, WhatsApp e agenda ficam simulados e o n8n desligado, mesmo pedindo real, e avisa', () => {
+    const c = lerConfig({
+      ...CHAVE_PROPRIA,
+      DEMO_SOMENTE_LEITURA: '1',
+      WHATSAPP_MODO: 'real',
+      WHATSAPP_TOKEN: 'segredo-w',
+      WHATSAPP_PHONE_NUMBER_ID: '123',
+      GOOGLE_AGENDA_MODO: 'real',
+      GOOGLE_AGENDA_TOKEN: 'segredo-g',
+      N8N_WEBHOOK_URL: 'http://n8n:5678/webhook',
+    })
+    expect(c.whatsapp).toEqual({ modo: 'simulado', token: null, idNumeroTelefone: null })
+    expect(c.agendaExterna).toEqual({ modo: 'simulado', token: null })
+    expect(c.n8n.urlWebhook).toBeNull()
+    expect(c.avisos).toEqual([expect.stringContaining('DEMO_SOMENTE_LEITURA ligado')])
+    expect(JSON.stringify(c.avisos)).not.toContain('segredo')
+  })
+})

@@ -9,6 +9,8 @@ export interface Config {
   agendaExterna: { modo: Modo; token: string | null }
   whatsapp: { modo: Modo; token: string | null; idNumeroTelefone: string | null }
   n8n: { urlWebhook: string | null; chaveApp: string }
+  /** Demonstração pública (Vercel): somente leitura, banco em /tmp semeado a cada partida a frio. */
+  demo: { somenteLeitura: boolean }
   /** Avisos de configuração para o log de quem usa a config (nunca contêm valores de chave). */
   avisos: string[]
 }
@@ -44,20 +46,39 @@ function resolverModo(
   return 'real'
 }
 
+/** Banco da demonstração: o sistema de arquivos da Vercel só aceita escrita em /tmp. */
+export const CAMINHO_BANCO_DEMO = '/tmp/app.db'
+
+function ligado(env: Ambiente, nome: string): boolean {
+  return ['1', 'true', 'sim'].includes((ler(env, nome) ?? '').toLowerCase())
+}
+
 export function lerConfig(env: Ambiente = process.env): Config {
   const avisos: string[] = []
+  const somenteLeitura = ligado(env, 'DEMO_SOMENTE_LEITURA')
+  const naVercel = ligado(env, 'VERCEL')
 
   const tokenAgenda = ler(env, 'GOOGLE_AGENDA_TOKEN')
   const tokenWhatsapp = ler(env, 'WHATSAPP_TOKEN')
   const idNumero = ler(env, 'WHATSAPP_PHONE_NUMBER_ID')
 
-  const modoAgenda = resolverModo(env, 'GOOGLE_AGENDA_MODO', { GOOGLE_AGENDA_TOKEN: tokenAgenda }, avisos)
-  const modoWhatsapp = resolverModo(
+  let modoAgenda = resolverModo(env, 'GOOGLE_AGENDA_MODO', { GOOGLE_AGENDA_TOKEN: tokenAgenda }, avisos)
+  let modoWhatsapp = resolverModo(
     env,
     'WHATSAPP_MODO',
     { WHATSAPP_TOKEN: tokenWhatsapp, WHATSAPP_PHONE_NUMBER_ID: idNumero },
     avisos,
   )
+  // Demonstração pública nunca fala com serviço real nem com o n8n, mesmo que a variável peça.
+  let urlWebhook = ler(env, 'N8N_WEBHOOK_URL')?.replace(/\/+$/, '') ?? null
+  if (somenteLeitura) {
+    if (modoAgenda === 'real' || modoWhatsapp === 'real' || urlWebhook !== null) {
+      avisos.push('DEMO_SOMENTE_LEITURA ligado: Google Agenda e WhatsApp ficam simulados e o n8n fica desligado.')
+    }
+    modoAgenda = 'simulado'
+    modoWhatsapp = 'simulado'
+    urlWebhook = null
+  }
 
   const chaveApp = ler(env, 'N8N_CHAVE_APP')
   if (chaveApp === null || chaveApp === CHAVE_N8N_PADRAO) {
@@ -65,7 +86,7 @@ export function lerConfig(env: Ambiente = process.env): Config {
   }
 
   return {
-    caminhoBanco: ler(env, 'DATABASE_PATH') ?? 'data/app.db',
+    caminhoBanco: ler(env, 'DATABASE_PATH') ?? (somenteLeitura || naVercel ? CAMINHO_BANCO_DEMO : 'data/app.db'),
     urlApp: (ler(env, 'APP_URL') ?? 'http://localhost:3000').replace(/\/+$/, ''),
     agendaExterna: { modo: modoAgenda, token: modoAgenda === 'real' ? tokenAgenda : null },
     whatsapp: {
@@ -74,9 +95,10 @@ export function lerConfig(env: Ambiente = process.env): Config {
       idNumeroTelefone: modoWhatsapp === 'real' ? idNumero : null,
     },
     n8n: {
-      urlWebhook: ler(env, 'N8N_WEBHOOK_URL')?.replace(/\/+$/, '') ?? null,
+      urlWebhook,
       chaveApp: chaveApp ?? CHAVE_N8N_PADRAO,
     },
+    demo: { somenteLeitura },
     avisos,
   }
 }

@@ -1,10 +1,13 @@
 import { TIPOS_MENSAGEM, type TipoMensagem } from '@/db/mensagens'
 import { contextoDeMensagens, enviarMensagem } from '@/servicos/mensagens'
+import { bloquearEscritaNaDemo } from '@/lib/demo'
 import { exigirChaveN8n, lerJson } from '../autenticacao'
 
 export const dynamic = 'force-dynamic'
 
 export async function POST(request: Request): Promise<Response> {
+  const demo = bloquearEscritaNaDemo()
+  if (demo) return demo
   const negado = exigirChaveN8n(request)
   if (negado) return negado
   const lido = await lerJson(request)
