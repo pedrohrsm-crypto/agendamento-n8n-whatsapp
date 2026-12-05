@@ -56,7 +56,7 @@ O CI (`.github/workflows/ci.yml`) roda os mesmos portões em todo PR e na `main`
 - Commit no formato `tipo(frente): texto (#issue)`. Commit só por caminho: nunca `git add -A`,
   `git add .` nem `git commit -a`.
 - Nada entra na `main` sem PR, sem os checks verdes e sem o veredito `aprovar` do `pm-revisor`.
-- Sem identificador de modelo de IA em arquivo, commit, PR ou README.
+- Sem identificador de modelo de IA em arquivo, commit, PR ou README. Exceção: as linhas de atribuição que o sistema indica no rodapé do commit e do PR ("Co-Authored-By" e "Claude-Session"), conforme o brief do programa aprovado pelo Pedro (decisão do Maestro dos MVPs, 03-Dez-2026).
 
 ## Gestão (detalhe em `docs/GESTAO.md`)
 - Fluxo Kanban: Opções → Pronta → Execução (WIP 2, decisão D5) → Integração (WIP 2) → Concluída.
