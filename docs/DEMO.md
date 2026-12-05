@@ -26,12 +26,12 @@ Atualizado em 2026-12-05 · frente `demo-vercel` (#18).
 ## Variáveis no projeto da Vercel
 | Variável | Valor | Para quê |
 |---|---|---|
-| `DEMO_SOMENTE_LEITURA` | `1` | Liga o modo demonstração (escrita bloqueada, seed de demonstração, banco em `/tmp`). |
+| `DEMO_SOMENTE_LEITURA` | `1` | Liga o modo demonstração (escrita bloqueada, seed de demonstração, banco em `/tmp`). Na Vercel o modo liga sozinho (`VERCEL=1`), então esquecer esta variável não abre escrita; ela continua útil fora da Vercel. |
 | `APP_URL` | URL pública da demonstração, sem barra final | Base dos links dentro das mensagens simuladas. Sem ela os links mostram `http://localhost:3000`. |
-| `N8N_CHAVE_APP` | qualquer texto (opcional) | A demonstração não usa; a chave padrão só gera um aviso no log. |
+| `N8N_CHAVE_APP` | texto aleatório longo (recomendado) | A demonstração não usa a chave, mas o painel é público: não deixe a chave padrão, que está no repositório, protegendo as rotas do n8n. |
 
 Não defina `WHATSAPP_*`, `GOOGLE_AGENDA_*` nem `N8N_WEBHOOK_URL`: nada disso é usado na demonstração.
-`VERCEL=1` já vem da própria plataforma e também aponta o banco para `/tmp`. Configuração do projeto:
+`VERCEL=1` já vem da própria plataforma: liga o modo somente leitura e aponta o banco para `/tmp`. Configuração do projeto:
 Node 22 (a mesma versão do CI), comando de build `npm run build` e instalação com `npm ci`.
 
 ## Como foi provado

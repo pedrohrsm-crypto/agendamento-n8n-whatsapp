@@ -55,8 +55,9 @@ function ligado(env: Ambiente, nome: string): boolean {
 
 export function lerConfig(env: Ambiente = process.env): Config {
   const avisos: string[] = []
-  const somenteLeitura = ligado(env, 'DEMO_SOMENTE_LEITURA')
   const naVercel = ligado(env, 'VERCEL')
+  // Na Vercel o app é a vitrine pública: esquecer a variável no painel não pode abrir escrita para a internet.
+  const somenteLeitura = naVercel || ligado(env, 'DEMO_SOMENTE_LEITURA')
 
   const tokenAgenda = ler(env, 'GOOGLE_AGENDA_TOKEN')
   const tokenWhatsapp = ler(env, 'WHATSAPP_TOKEN')
@@ -73,7 +74,7 @@ export function lerConfig(env: Ambiente = process.env): Config {
   let urlWebhook = ler(env, 'N8N_WEBHOOK_URL')?.replace(/\/+$/, '') ?? null
   if (somenteLeitura) {
     if (modoAgenda === 'real' || modoWhatsapp === 'real' || urlWebhook !== null) {
-      avisos.push('DEMO_SOMENTE_LEITURA ligado: Google Agenda e WhatsApp ficam simulados e o n8n fica desligado.')
+      avisos.push('Modo demonstração ligado (DEMO_SOMENTE_LEITURA ou VERCEL): Google Agenda e WhatsApp ficam simulados e o n8n fica desligado.')
     }
     modoAgenda = 'simulado'
     modoWhatsapp = 'simulado'
@@ -86,7 +87,7 @@ export function lerConfig(env: Ambiente = process.env): Config {
   }
 
   return {
-    caminhoBanco: ler(env, 'DATABASE_PATH') ?? (somenteLeitura || naVercel ? CAMINHO_BANCO_DEMO : 'data/app.db'),
+    caminhoBanco: ler(env, 'DATABASE_PATH') ?? (somenteLeitura ? CAMINHO_BANCO_DEMO : 'data/app.db'),
     urlApp: (ler(env, 'APP_URL') ?? 'http://localhost:3000').replace(/\/+$/, ''),
     agendaExterna: { modo: modoAgenda, token: modoAgenda === 'real' ? tokenAgenda : null },
     whatsapp: {

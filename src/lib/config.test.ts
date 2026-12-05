@@ -85,6 +85,12 @@ describe('lerConfig: demonstração pública', () => {
     for (const valor of ['0', 'false', '', 'talvez']) expect(lerConfig({ DEMO_SOMENTE_LEITURA: valor }).demo.somenteLeitura, valor).toBe(false)
   })
 
+  it('com VERCEL=1 o modo somente leitura liga sozinho, mesmo sem DEMO_SOMENTE_LEITURA', () => {
+    expect(lerConfig({ VERCEL: '1' }).demo.somenteLeitura).toBe(true)
+    expect(lerConfig({ VERCEL: '1', DEMO_SOMENTE_LEITURA: '0' }).demo.somenteLeitura).toBe(true)
+    expect(lerConfig({ VERCEL: '0' }).demo.somenteLeitura).toBe(false)
+  })
+
   it('demonstração ou VERCEL põem o banco em /tmp/app.db; DATABASE_PATH explícito vence', () => {
     expect(lerConfig({ DEMO_SOMENTE_LEITURA: '1' }).caminhoBanco).toBe('/tmp/app.db')
     expect(lerConfig({ VERCEL: '1' }).caminhoBanco).toBe('/tmp/app.db')
@@ -105,7 +111,7 @@ describe('lerConfig: demonstração pública', () => {
     expect(c.whatsapp).toEqual({ modo: 'simulado', token: null, idNumeroTelefone: null })
     expect(c.agendaExterna).toEqual({ modo: 'simulado', token: null })
     expect(c.n8n.urlWebhook).toBeNull()
-    expect(c.avisos).toEqual([expect.stringContaining('DEMO_SOMENTE_LEITURA ligado')])
+    expect(c.avisos).toEqual([expect.stringContaining('Modo demonstração ligado')])
     expect(JSON.stringify(c.avisos)).not.toContain('segredo')
   })
 })

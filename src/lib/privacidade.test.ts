@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { TIPOS_MENSAGEM, type AgendamentoParaMensagem } from '../db/mensagens'
+import { montarMensagem } from '../servicos/mensagens'
 import { mascararNome, ocultarDadosNoTexto } from './privacidade'
 
 describe('mascararNome', () => {
@@ -48,5 +50,27 @@ describe('ocultarDadosNoTexto', () => {
 
   it('nome vazio não quebra nem apaga o texto', () => {
     expect(ocultarDadosNoTexto('Olá!', '')).toBe('Olá!')
+  })
+})
+
+describe('todos os tipos de mensagem exibidos', () => {
+  const agendamento: AgendamentoParaMensagem = {
+    id: 1,
+    token: 'tokenFicticioDeTeste0123456789abcdefXYZ',
+    clienteNome: 'Cliente Demonstração',
+    clienteTelefone: '+5511900000001',
+    inicio: '2026-12-07T13:00:00.000Z',
+    status: 'confirmado',
+    profissionalNome: 'Ana Ribeiro',
+    servicoNome: 'Corte feminino',
+  }
+
+  it.each(TIPOS_MENSAGEM)('%s: nome mascarado, sem token, profissional intacto', (tipo) => {
+    const { texto } = montarMensagem(tipo, agendamento, 'http://app.teste')
+    const exibido = ocultarDadosNoTexto(texto, agendamento.clienteNome)
+    expect(exibido).toContain(mascararNome(agendamento.clienteNome))
+    expect(exibido).not.toContain('Demonstração')
+    expect(exibido).not.toContain(agendamento.token)
+    expect(exibido).toContain('Ana Ribeiro')
   })
 })
