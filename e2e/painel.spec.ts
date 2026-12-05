@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { CHAVE_N8N_PADRAO } from '../src/lib/config'
+import { mascararNome } from '../src/lib/privacidade'
 
 // Os dois projetos (360 px e 1280 px) rodam em paralelo no mesmo banco: cada um usa profissional, dia e
 // nome de cliente próprios. Sem n8n no e2e, o app é chamado como o n8n o chamaria (POST /api/n8n/mensagens).
@@ -18,8 +19,9 @@ test('painel: reserva, confirmação na caixa do WhatsApp simulada, falha de pro
   const alvo = POR_PROJETO[info.project.name]
   if (!alvo) throw new Error(`Projeto sem profissional reservado: ${info.project.name}`)
   const data = dataDaquiA(alvo.dias)
-  const nome = `Cliente painel ${info.project.name}`
-  const nomeFalha = `Cliente falha ${info.project.name}`
+  const rotulo = info.project.name === 'celular-360' ? 'Celular' : 'Desktop' // o painel mostra só "Primeiro S.": nomes distintos por projeto
+  const nome = `${rotulo} Painel`
+  const nomeFalha = `${rotulo} Falha`
 
   const h = await request.get('/api/horarios', { params: { profissional: alvo.profissional, servico: alvo.servico, data } })
   const { horarios } = (await h.json()) as { horarios: string[] }
@@ -40,8 +42,8 @@ test('painel: reserva, confirmação na caixa do WhatsApp simulada, falha de pro
   await expect(page.getByRole('heading', { level: 1, name: 'Painel de demonstração' })).toBeVisible()
   await expect(page.getByTestId('painel-profissional')).toHaveCount(4)
   const cartao = page.getByTestId('painel-profissional').filter({ has: page.getByRole('heading', { name: alvo.nomeProfissional }) })
-  const itemOk = cartao.getByTestId('painel-agendamento').filter({ hasText: nome })
-  const itemFalha = cartao.getByTestId('painel-agendamento').filter({ hasText: nomeFalha })
+  const itemOk = cartao.getByTestId('painel-agendamento').filter({ hasText: mascararNome(nome) })
+  const itemFalha = cartao.getByTestId('painel-agendamento').filter({ hasText: mascararNome(nomeFalha) })
   await expect(itemOk).toHaveCount(1)
   const idOk = Number(await itemOk.getAttribute('data-agendamento-id'))
   const idFalha = Number(await itemFalha.getAttribute('data-agendamento-id'))
@@ -60,13 +62,13 @@ test('painel: reserva, confirmação na caixa do WhatsApp simulada, falha de pro
 
   await page.goto(`/painel?data=${data}`)
   const caixa = page.getByTestId('caixa-whatsapp')
-  const balaoOk = caixa.getByTestId('mensagem').filter({ hasText: `Olá, ${nome}!` })
+  const balaoOk = caixa.getByTestId('mensagem').filter({ hasText: `Olá, ${mascararNome(nome)}!` })
   await expect(balaoOk).toHaveCount(1)
   await expect(balaoOk).toContainText('Confirmação')
   await expect(balaoOk).toContainText('modo simulado')
   await expect(balaoOk).toContainText('Enviada')
   await expect(balaoOk).toContainText('/reserva/')
-  const balaoFalha = caixa.getByTestId('mensagem').filter({ hasText: `Olá, ${nomeFalha}!` })
+  const balaoFalha = caixa.getByTestId('mensagem').filter({ hasText: `Olá, ${mascararNome(nomeFalha)}!` })
   await expect(balaoFalha).toContainText('Falhou')
 
   // Sem n8n no e2e, os eventos ficam pendentes e as falhas aparecem no painel.

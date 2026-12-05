@@ -79,7 +79,7 @@ export function FluxoAgendamento({ profissionalId, profissionalNome, especialida
       setPasso('sucesso')
       return
     }
-    if (r.erro.status === 409) {
+    if (r.erro.status === 409 && r.erro.codigo === 'conflito') {
       // Alguém reservou antes: volta para a grade já recarregada.
       setInicio(null)
       setVersaoGrade((v) => v + 1)

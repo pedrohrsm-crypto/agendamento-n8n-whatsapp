@@ -23,14 +23,19 @@ export async function chamarApi<T>(url: string, init?: RequestInit): Promise<Res
   }
 
   let corpo: unknown = null
+  let corpoLegivel = true
   try {
     corpo = await resposta.json()
   } catch {
-    // corpo vazio ou não JSON: tratado abaixo pelo status
+    corpoLegivel = false // corpo vazio ou não JSON
   }
   const objeto = typeof corpo === 'object' && corpo !== null ? (corpo as Record<string, unknown>) : {}
 
-  if (resposta.ok) return { ok: true, dados: corpo as T }
+  if (resposta.ok) {
+    // 2xx sem JSON não é sucesso: a tela não pode seguir com `dados` vazio.
+    if (!corpoLegivel) return { ok: false, erro: { status: resposta.status, codigo: 'resposta_invalida', mensagem: MENSAGEM_GENERICA } }
+    return { ok: true, dados: corpo as T }
+  }
   return {
     ok: false,
     erro: {

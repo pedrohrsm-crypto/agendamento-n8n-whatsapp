@@ -53,7 +53,7 @@ export function AcoesReserva({ token, profissionalId, servicoId, hoje, inicioAtu
       router.refresh()
       return
     }
-    if (r.erro.status === 409) {
+    if (r.erro.status === 409 && r.erro.codigo === 'conflito') {
       setNovoInicio(null)
       setVersaoGrade((v) => v + 1)
       setErro(MENSAGEM_HORARIO_OCUPADO)

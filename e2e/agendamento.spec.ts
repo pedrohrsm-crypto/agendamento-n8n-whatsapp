@@ -213,13 +213,15 @@ test('endereços desconhecidos mostram uma página própria, sem expor erro téc
   await semRolagemHorizontal(page)
 })
 
-test('o painel público mostra o telefone mascarado, nunca inteiro', async ({ page, request }, info) => {
+test('o painel público não mostra o telefone, o nome nem o token da reserva inteiros', async ({ page, request }, info) => {
   const alvo = alvoDo(info.project.name)
   const data = dataDaquiA(alvo.base + 28)
-  const nome = `Cliente máscara ${info.project.name}`
-  // Telefone próprio de cada projeto: o painel lista as mensagens de todos.
-  const telefone = info.project.name === 'celular-360' ? '+5511900000077' : '+5511900000088'
-  const mascarado = info.project.name === 'celular-360' ? '+55 11 9****-0077' : '+55 11 9****-0088'
+  // Nome e telefone próprios de cada projeto: o painel lista as mensagens de todos.
+  const celular = info.project.name === 'celular-360'
+  const nome = celular ? 'Celular Máscara' : 'Desktop Máscara'
+  const nomeMascarado = celular ? 'Celular M.' : 'Desktop M.'
+  const telefone = celular ? '+5511900000077' : '+5511900000088'
+  const telefoneMascarado = celular ? '+55 11 9****-0077' : '+55 11 9****-0088'
 
   const h = await request.get('/api/horarios', { params: { profissional: alvo.id, servico: alvo.servicoId, data } })
   const { horarios } = (await h.json()) as { horarios: string[] }
@@ -229,10 +231,11 @@ test('o painel público mostra o telefone mascarado, nunca inteiro', async ({ pa
     data: { profissionalId: alvo.id, servicoId: alvo.servicoId, inicio, clienteNome: nome, clienteTelefone: telefone },
   })
   expect(reserva.status()).toBe(201)
+  const { token } = (await reserva.json()) as { token: string }
 
-  // O id do agendamento vem do painel; sem n8n no e2e, o app é chamado como o n8n o chamaria.
+  // O id do agendamento vem do painel (pelo nome mascarado); sem n8n no e2e, o app é chamado como o n8n o chamaria.
   await page.goto(`/painel?data=${data}`)
-  const item = page.getByTestId('painel-agendamento').filter({ hasText: nome })
+  const item = page.getByTestId('painel-agendamento').filter({ hasText: nomeMascarado })
   await expect(item).toHaveCount(1)
   const id = Number(await item.getAttribute('data-agendamento-id'))
   const enviada = await request.post('/api/n8n/mensagens', {
@@ -242,10 +245,15 @@ test('o painel público mostra o telefone mascarado, nunca inteiro', async ({ pa
   expect(enviada.status()).toBe(200)
 
   await page.goto(`/painel?data=${data}`)
-  const balao = page.getByTestId('caixa-whatsapp').getByTestId('mensagem').filter({ hasText: `Olá, ${nome}!` })
-  await expect(balao).toContainText(`para ${mascarado}`)
+  const balao = page.getByTestId('caixa-whatsapp').getByTestId('mensagem').filter({ hasText: `Olá, ${nomeMascarado}!` })
+  await expect(balao).toContainText(`para ${telefoneMascarado}`)
+  await expect(balao).toContainText('/reserva/••••')
+
   const html = await page.content()
-  expect(html).not.toContain(telefone)
-  expect(html).not.toContain(telefone.slice(1))
+  for (const proibido of [telefone, telefone.slice(1), nome, token]) expect(html).not.toContain(proibido)
   await semRolagemHorizontal(page)
+
+  // O texto gravado e enviado continua com o link de verdade (só a exibição é mascarada).
+  const detalhe = await request.get(`/api/agendamentos/${token}`)
+  expect(detalhe.status()).toBe(200)
 })

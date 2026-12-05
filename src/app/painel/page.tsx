@@ -2,12 +2,14 @@ import type { Metadata } from 'next'
 import { obterBanco } from '@/db/conexao'
 import {
   agendamentosNoIntervalo,
+  buscarParaMensagem,
   eventosPendentes,
   ultimasFalhas,
   ultimasMensagens,
   type AgendamentoDoDia,
 } from '@/db/mensagens'
 import { listarProfissionaisComServicos } from '@/db/profissionais'
+import { mascararNome, ocultarDadosNoTexto } from '@/lib/privacidade'
 import { mascararTelefone } from '@/lib/telefone'
 import { janelaDoDiaLocal, formatarDataHora, formatarHora, utcParaLocal } from '@/lib/tempo'
 import styles from './painel.module.css'
@@ -53,7 +55,11 @@ export default async function PaginaPainel({ searchParams }: Readonly<{ searchPa
   const doDia = agendamentosNoIntervalo(banco, de, ate)
   const profissionais = listarProfissionaisComServicos(banco)
   const grupos = porProfissional(doDia)
-  const mensagens = ultimasMensagens(banco, 20)
+  // Telas públicas: o texto exibido troca o nome e o token da reserva (o texto gravado não muda).
+  const mensagens = ultimasMensagens(banco, 20).map((m) => ({
+    ...m,
+    texto: ocultarDadosNoTexto(m.texto, buscarParaMensagem(banco, m.agendamentoId)?.clienteNome ?? ''),
+  }))
   const pendentes = eventosPendentes(banco, 20)
   const falhas = ultimasFalhas(banco, 20)
 
@@ -84,7 +90,7 @@ export default async function PaginaPainel({ searchParams }: Readonly<{ searchPa
                   <ul className={styles.lista}>
                     {itens.map((a) => (
                       <li key={a.id} className={a.status === 'cancelado' ? styles.cancelado : undefined} data-testid="painel-agendamento" data-agendamento-id={a.id}>
-                        <strong>{formatarHora(a.inicio)}</strong> · {a.servicoNome} · {a.clienteNome}
+                        <strong>{formatarHora(a.inicio)}</strong> · {a.servicoNome} · {mascararNome(a.clienteNome)}
                         {a.status === 'cancelado' ? ' (cancelado)' : ''}
                       </li>
                     ))}
