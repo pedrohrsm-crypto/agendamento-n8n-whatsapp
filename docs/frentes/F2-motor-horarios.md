@@ -18,20 +18,24 @@ bloqueios da agenda externa simulada) e a API pública de agendamento (consultar
   o webhook — o envio é da F4); F3 consome a API.
 
 ## Critério de aceite (verificável)
-- [ ] `src/dominio/horarios.ts` função pura seguindo `docs/ARQUITETURA.md` §4, com testes de: duração
+- [x] `src/dominio/horarios.ts` função pura seguindo `docs/ARQUITETURA.md` §4, com testes de: duração
       que não cabe no fim do expediente, intervalo após agendamento existente, antecedência mínima,
       bloqueio externo, dia sem expediente, dia cheio em < 50 ms.
-- [ ] Adaptador agenda externa: `modo` simulado por padrão, sem chave nunca quebra; Google real atrás de
+- [x] Adaptador agenda externa: `modo` simulado por padrão, sem chave nunca quebra; Google real atrás de
       `GOOGLE_AGENDA_MODO=real` com teste do mapeamento da resposta freeBusy (fetch simulado).
-- [ ] API conforme `docs/ARQUITETURA.md` §6 (pública): 201/409/422; token aleatório; cancelar idempotente;
+- [x] API conforme `docs/ARQUITETURA.md` §6 (pública): 201/409/422; token aleatório; cancelar idempotente;
       reagendar recalcula conflito ignorando o próprio agendamento.
-- [ ] Reserva concorrente: teste de integração com duas reservas no mesmo horário → uma 201 e uma 409.
-- [ ] Criar/reagendar/cancelar grava em `eventos_saida` (`agendamento.criado|reagendado|cancelado`) na mesma transação.
-- [ ] Toda escrita confere `changes`; nenhum erro descartado.
-- [ ] Portões verdes local e no CI; template de PR preenchido; commits `tipo(motor-horarios): texto (#issue)`.
+- [x] Reserva concorrente: teste de integração com duas reservas no mesmo horário → uma 201 e uma 409.
+- [x] Criar/reagendar/cancelar grava em `eventos_saida` (`agendamento.criado|reagendado|cancelado`) na mesma transação.
+- [x] Toda escrita confere `changes`; nenhum erro descartado.
+- [x] Portões verdes local e no CI; template de PR preenchido; commits `tipo(motor-horarios): texto (#issue)`.
 
 ## Leitura obrigatória antes de começar
 - `CLAUDE.md`, `docs/ARQUITETURA.md` (inteiro), `docs/PLANEJAMENTO.md` §2, §4, §7.
+
+## Situação (2026-12-05)
+Entregue na branch `front/motor-horarios`; aceite conferido item a item no PR. Ajustes extras da revisão da fundação
+(aviso de configuração no log; seed que falha na primeira abertura) também entraram. O board da sprint fica com o PM.
 
 ## Entrega
 PR para a `main` com os portões rodados. Acompanhe o próprio PR até o CI verde. Fim com `=== FIM DE TRABALHO ===`.

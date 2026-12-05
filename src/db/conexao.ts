@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, rmSync } from 'node:fs'
 import { abrirArquivo, type Banco } from './arquivo'
 import { migrar } from './migrar'
 import { semear } from './seed'
@@ -18,6 +18,28 @@ export function abrirBanco(caminho: string): Banco {
   return banco
 }
 
+/** Apaga o arquivo SQLite e os arquivos auxiliares do modo WAL. */
+function apagarArquivosDoBanco(caminho: string): void {
+  for (const sufixo of ['', '-wal', '-shm', '-journal']) rmSync(`${caminho}${sufixo}`, { force: true })
+}
+
+/**
+ * Cria um banco novo: abre, migra e semeia. Se qualquer passo falhar, apaga o arquivo e relança o erro,
+ * para a próxima abertura recomeçar do zero em vez de achar um banco migrado e vazio para sempre.
+ */
+export function criarBancoNovo(caminho: string, semente: (banco: Banco) => unknown = semear): Banco {
+  let banco: Banco | undefined
+  try {
+    banco = abrirBanco(caminho)
+    semente(banco)
+    return banco
+  } catch (erro) {
+    if (banco?.open) banco.close()
+    apagarArquivosDoBanco(caminho)
+    throw erro
+  }
+}
+
 const guarda = globalThis as typeof globalThis & { __bancoApp?: Banco }
 
 /**
@@ -28,8 +50,7 @@ export function obterBanco(): Banco {
   if (guarda.__bancoApp?.open) return guarda.__bancoApp
   const caminho = obterConfig().caminhoBanco
   const novo = caminho !== ':memory:' && !existsSync(caminho)
-  const banco = abrirBanco(caminho)
-  if (novo) semear(banco)
+  const banco = novo ? criarBancoNovo(caminho) : abrirBanco(caminho)
   guarda.__bancoApp = banco
   return banco
 }

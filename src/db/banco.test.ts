@@ -1,9 +1,9 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { abrirArquivo, type Banco } from './arquivo'
-import { abrirBanco } from './conexao'
+import { abrirBanco, criarBancoNovo } from './conexao'
 import { migrar } from './migrar'
 import { listarProfissionaisComServicos } from './profissionais'
 import { semear } from './seed'
@@ -118,6 +118,43 @@ describe('banco em arquivo', () => {
       const b = abrirBanco(caminho)
       abertos.push(b)
       expect(listarProfissionaisComServicos(b)).toHaveLength(4)
+    } finally {
+      rmSync(pasta, { recursive: true, force: true })
+    }
+  })
+})
+
+describe('criarBancoNovo (seed que falha na primeira abertura)', () => {
+  it('apaga o arquivo e relança o erro; a abertura seguinte migra e semeia do zero', () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'banco-seed-'))
+    const caminho = join(pasta, 'app.db')
+    try {
+      expect(() =>
+        criarBancoNovo(caminho, () => {
+          throw new Error('seed quebrou')
+        }),
+      ).toThrow('seed quebrou')
+      expect(existsSync(caminho)).toBe(false)
+      expect(existsSync(`${caminho}-wal`)).toBe(false)
+
+      const banco = criarBancoNovo(caminho)
+      abertos.push(banco)
+      expect(listarProfissionaisComServicos(banco)).toHaveLength(4)
+    } finally {
+      rmSync(pasta, { recursive: true, force: true })
+    }
+  })
+
+  it('erro de SQL durante a criação também não deixa arquivo para trás', () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'banco-mig-'))
+    const caminho = join(pasta, 'app.db')
+    try {
+      expect(() =>
+        criarBancoNovo(caminho, (b) => {
+          b.exec('INSERT INTO tabela_que_nao_existe VALUES (1)')
+        }),
+      ).toThrow(/tabela_que_nao_existe/)
+      expect(existsSync(caminho)).toBe(false)
     } finally {
       rmSync(pasta, { recursive: true, force: true })
     }
