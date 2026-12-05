@@ -5,7 +5,7 @@
 <!-- front/<nome> · closes #NN -->
 
 **Classe:** <!-- urgente | data-fixa | padrão | estrutural (09) -->
-**Sessão:** <!-- <min> min · tokens <in>/<out> · US$ <custo> · <modelo>, do get_session; vira linha em dados/sessoes.csv -->
+**Sessão:** <!-- <min> min · tokens <in>/<out> · US$ <custo>, do get_session (sem nome de modelo: CLAUDE.md); vira linha em dados/sessoes.csv -->
 
 ## Portões (números medidos nesta árvore)
 - [ ] `lint`: exit 0 **e** saída vazia
