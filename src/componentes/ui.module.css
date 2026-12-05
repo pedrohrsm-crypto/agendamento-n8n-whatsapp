@@ -1,0 +1,130 @@
+/* Peças visuais compartilhadas pelas páginas de agendamento. Só variáveis de globals.css; tamanhos em rem. */
+.voltar {
+  display: inline-block;
+  margin-bottom: var(--espaco-4);
+  font-size: var(--texto-pequeno);
+}
+
+.titulo {
+  font-size: var(--texto-titulo);
+}
+
+.apoio {
+  color: var(--cor-texto-suave);
+  margin: var(--espaco-2) 0 var(--espaco-6);
+}
+
+.cartao {
+  background: var(--cor-superficie);
+  border: 0.0625rem solid var(--cor-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-cartao);
+  padding: var(--espaco-4);
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-6);
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: var(--espaco-2) var(--espaco-4);
+  border-radius: var(--raio);
+  border: 0.0625rem solid var(--cor-primaria);
+  background: var(--cor-primaria);
+  color: var(--cor-primaria-texto);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.botao:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.botao--secundario {
+  background: transparent;
+  color: var(--cor-primaria);
+}
+
+.botao--perigo {
+  background: var(--cor-erro);
+  border-color: var(--cor-erro);
+  color: var(--cor-erro-contraste);
+}
+
+.campo {
+  display: grid;
+  gap: var(--espaco-1);
+  margin-bottom: var(--espaco-4);
+}
+
+.campo label {
+  font-weight: 600;
+}
+
+.campo input {
+  min-height: 2.75rem;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 0.0625rem solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+  width: 100%;
+}
+
+.campo input[aria-invalid='true'] {
+  border-color: var(--cor-erro);
+}
+
+.dica {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-pequeno);
+  margin: 0;
+}
+
+.erro {
+  color: var(--cor-erro);
+  font-size: var(--texto-pequeno);
+  margin: 0;
+}
+
+.aviso,
+.alerta,
+.sucesso {
+  border-radius: var(--raio);
+  padding: var(--espaco-3) var(--espaco-4);
+  margin: 0 0 var(--espaco-4);
+  border: 0.0625rem solid var(--cor-borda);
+}
+
+.aviso {
+  background: var(--cor-aviso-fundo);
+  border-color: var(--cor-aviso-borda);
+}
+
+.alerta {
+  background: var(--cor-erro-fundo);
+  border-color: var(--cor-erro);
+  color: var(--cor-erro);
+}
+
+.sucesso {
+  background: var(--cor-sucesso-fundo);
+  border-color: var(--cor-sucesso);
+  color: var(--cor-sucesso);
+}
+
+.vazio {
+  color: var(--cor-texto-suave);
+  margin: 0;
+}
