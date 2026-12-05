@@ -1,0 +1,44 @@
+{
+  "id": "confirmacao",
+  "name": "Confirmação de agendamento",
+  "active": false,
+  "nodes": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Agendamento criado",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "b1000000-0000-4000-8000-000000000001",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agendamento-criado",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Enviar confirmação",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [320, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.APP_URL}}/api/n8n/mensagens",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "x-chave-n8n", "value": "={{$env.N8N_CHAVE_APP}}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ agendamentoId: $json.body.agendamentoId, tipo: 'confirmacao' }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Agendamento criado": { "main": [[{ "node": "Enviar confirmação", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1", "errorWorkflow": "registro-falhas" }
+}

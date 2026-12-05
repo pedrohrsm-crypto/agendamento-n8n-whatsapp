@@ -1,0 +1,115 @@
+{
+  "id": "reagendamento-cancelamento",
+  "name": "Reagendamento e cancelamento",
+  "active": false,
+  "nodes": [
+    {
+      "id": "a3000000-0000-4000-8000-000000000001",
+      "name": "Agendamento alterado",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "b3000000-0000-4000-8000-000000000001",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agendamento-alterado",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "a3000000-0000-4000-8000-000000000002",
+      "name": "Qual evento",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [320, 0],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "reagendado",
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "c3000000-0000-4000-8000-000000000001",
+                    "leftValue": "={{ $json.body.tipo }}",
+                    "rightValue": "agendamento.reagendado",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              },
+              "renameOutput": true
+            },
+            {
+              "outputKey": "cancelado",
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "c3000000-0000-4000-8000-000000000002",
+                    "leftValue": "={{ $json.body.tipo }}",
+                    "rightValue": "agendamento.cancelado",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              },
+              "renameOutput": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a3000000-0000-4000-8000-000000000003",
+      "name": "Enviar reagendamento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [640, -100],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.APP_URL}}/api/n8n/mensagens",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "x-chave-n8n", "value": "={{$env.N8N_CHAVE_APP}}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ agendamentoId: $json.body.agendamentoId, tipo: 'reagendamento' }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "a3000000-0000-4000-8000-000000000004",
+      "name": "Enviar cancelamento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [640, 100],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.APP_URL}}/api/n8n/mensagens",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "x-chave-n8n", "value": "={{$env.N8N_CHAVE_APP}}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ agendamentoId: $json.body.agendamentoId, tipo: 'cancelamento' }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Agendamento alterado": { "main": [[{ "node": "Qual evento", "type": "main", "index": 0 }]] },
+    "Qual evento": {
+      "main": [
+        [{ "node": "Enviar reagendamento", "type": "main", "index": 0 }],
+        [{ "node": "Enviar cancelamento", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1", "errorWorkflow": "registro-falhas" }
+}

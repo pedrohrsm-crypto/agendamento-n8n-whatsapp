@@ -1,0 +1,52 @@
+# App + n8n para demonstração. Tudo em modo simulado por padrão (sem chave nenhuma).
+# Subir: docker compose up --build   ·   App: http://localhost:3000   ·   n8n: http://localhost:5678
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_PATH: data/app.db
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook
+      N8N_CHAVE_APP: ${N8N_CHAVE_APP:-troque-esta-chave-de-demonstracao}
+      GOOGLE_AGENDA_MODO: ${GOOGLE_AGENDA_MODO:-simulado}
+      GOOGLE_AGENDA_TOKEN: ${GOOGLE_AGENDA_TOKEN:-}
+      WHATSAPP_MODO: ${WHATSAPP_MODO:-simulado}
+      WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+    volumes:
+      - app-dados:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:1.82.1
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "5678:5678"
+    entrypoint: ["/bin/sh", "/importar.sh"]
+    environment:
+      APP_URL: http://app:3000
+      N8N_CHAVE_APP: ${N8N_CHAVE_APP:-troque-esta-chave-de-demonstracao}
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      WEBHOOK_URL: http://localhost:5678/
+      GENERIC_TIMEZONE: America/Sao_Paulo
+      TZ: America/Sao_Paulo
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+    volumes:
+      - n8n-dados:/home/node/.n8n
+      - ./n8n/fluxos:/fluxos:ro
+      - ./n8n/importar.sh:/importar.sh:ro
+    restart: unless-stopped
+
+volumes:
+  app-dados:
+  n8n-dados:
