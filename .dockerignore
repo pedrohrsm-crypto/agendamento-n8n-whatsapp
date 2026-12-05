@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.github
+.claude
+data/*.db
+data/*.db-*
+.env
+.env.local
+playwright-report
+test-results
+coverage
+docs
+e2e
+*.log
