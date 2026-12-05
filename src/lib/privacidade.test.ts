@@ -32,6 +32,20 @@ describe('ocultarDadosNoTexto', () => {
     expect(saida).toBe('Ana L. e Ana L.: /reserva/•••• e /reserva/••••')
   })
 
+  it('nome curto só vale como palavra inteira: não altera "Mariana" nem o profissional "Ana Ribeiro"', () => {
+    const t = 'Olá, Ana! Seu horário de Corte feminino com Ana Ribeiro está confirmado. Mariana também vem. Link: /reserva/abc'
+    const saida = ocultarDadosNoTexto(t, 'Ana')
+    expect(saida).toBe('Olá, A***! Seu horário de Corte feminino com Ana Ribeiro está confirmado. Mariana também vem. Link: /reserva/••••')
+  })
+
+  it('sobrenome igual ao de um profissional também não o altera', () => {
+    expect(ocultarDadosNoTexto('Olá, Ribeiro! Corte com Ana Ribeiro.', 'Ribeiro')).toBe('Olá, R***! Corte com Ana Ribeiro.')
+  })
+
+  it('caracteres especiais no nome não quebram a troca', () => {
+    expect(ocultarDadosNoTexto('Olá, A.(B)+! Fim.', 'A.(B)+')).toBe('Olá, A.(B)+! Fim.'.replace('A.(B)+', 'A***'))
+  })
+
   it('nome vazio não quebra nem apaga o texto', () => {
     expect(ocultarDadosNoTexto('Olá!', '')).toBe('Olá!')
   })
