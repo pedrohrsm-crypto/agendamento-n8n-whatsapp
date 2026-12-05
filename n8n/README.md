@@ -11,7 +11,7 @@ docker compose up --build
 
 - App: <http://localhost:3000> (banco SQLite no volume `app-dados`; criado e semeado na primeira requisição).
 - n8n: <http://localhost:5678> (versão fixada em `docker-compose.yml`).
-- Na subida, `n8n/importar.sh` importa os 4 fluxos de `n8n/fluxos/`, ativa todos e inicia o n8n.
+- Na subida, `n8n/importar.sh` importa os 4 fluxos de `n8n/fluxos/`, ativa os 3 principais (o `registro-falhas` só tem Error Trigger e não se ativa: o n8n o chama como *error workflow*) e inicia o n8n.
   Os fluxos do repositório prevalecem: ao reiniciar, são importados de novo.
 - Tudo roda em modo **simulado** por padrão (WhatsApp e Google Agenda), sem nenhuma chave.
 - Variáveis do compose: `N8N_CHAVE_APP` (cabeçalho `x-chave-n8n`; troque fora da demonstração),
@@ -36,10 +36,10 @@ como falha do nó HTTP, o fluxo para e a falha cai no `registro-falhas`. Nenhum 
    Importe `registro-falhas.json` primeiro; o `id` dele (`registro-falhas`) é o que os outros chamam.
 2. Defina as variáveis de ambiente do processo do n8n: `APP_URL` (ex.: `http://localhost:3000`),
    `N8N_CHAVE_APP` (a mesma do app) e `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`.
-3. Ative os fluxos. No app, defina `N8N_WEBHOOK_URL` (ex.: `http://localhost:5678/webhook`).
+3. Ative `confirmacao`, `lembretes` e `reagendamento-cancelamento` (não o `registro-falhas`). No app, defina `N8N_WEBHOOK_URL` (ex.: `http://localhost:5678/webhook`).
 
 Pela linha de comando: `n8n import:workflow --separate --input=n8n/fluxos` e
-`n8n update:workflow --all --active=true`.
+`n8n update:workflow --id=<fluxo> --active=true` para cada um dos 3 principais.
 
 ## Trocar para o WhatsApp real
 

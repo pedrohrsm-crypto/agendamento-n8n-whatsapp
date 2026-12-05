@@ -4,6 +4,7 @@ import {
   formatarDataExtenso,
   formatarDataHora,
   formatarHora,
+  janelaDoDiaLocal,
   localParaUtc,
   paraIsoUtc,
   utcParaLocal,
@@ -77,5 +78,28 @@ describe('formatação pt-BR', () => {
 
   it('paraIsoUtc devolve ISO 8601 em UTC', () => {
     expect(paraIsoUtc(new Date('2026-12-10T09:00:00-03:00'))).toBe(instante)
+  })
+})
+
+describe('janelaDoDiaLocal', () => {
+  it('vai da meia-noite local do dia à meia-noite local do dia seguinte', () => {
+    const { de, ate } = janelaDoDiaLocal('2026-12-10')
+    expect(de.toISOString()).toBe('2026-12-10T03:00:00.000Z')
+    expect(ate.toISOString()).toBe('2026-12-11T03:00:00.000Z')
+  })
+
+  it('o fim vem do início do dia seguinte, também na virada de mês e de ano', () => {
+    expect(janelaDoDiaLocal('2026-12-31').ate.toISOString()).toBe(localParaUtc('2027-01-01', '00:00').toISOString())
+    expect(janelaDoDiaLocal('2026-02-28').ate.toISOString()).toBe(localParaUtc('2026-03-01', '00:00').toISOString())
+  })
+
+  it('em dia de 25 h (fim do horário de verão, 17/02/2018) a janela cobre o dia inteiro, não só 24 h', () => {
+    const { de, ate } = janelaDoDiaLocal('2018-02-17')
+    expect((ate.getTime() - de.getTime()) / 3_600_000).toBe(25)
+    expect(ate.toISOString()).toBe(localParaUtc('2018-02-18', '00:00').toISOString())
+  })
+
+  it('data inválida lança erro em vez de devolver janela', () => {
+    expect(() => janelaDoDiaLocal('10/12/2026')).toThrow()
   })
 })

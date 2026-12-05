@@ -23,7 +23,8 @@ import {
   type Ocupacao,
 } from '../dominio/horarios'
 import type { Erros, NovoAgendamento } from '../dominio/validacao'
-import { localParaUtc, utcParaLocal } from '../lib/tempo'
+import { janelaDoDiaLocal, utcParaLocal } from '../lib/tempo'
+import { dispararDespacho } from './eventos'
 
 export interface Contexto {
   banco: Banco
@@ -40,8 +41,6 @@ export type Falha = {
   erros?: Erros
 }
 export type Resultado<T> = { ok: true; valor: T } | Falha
-
-const MS_DIA = 24 * 60 * 60 * 1000
 
 /** Contexto do processo: banco do app e agenda externa configurada (simulada por padrão). */
 export function contextoDoApp(): Contexto {
@@ -78,15 +77,9 @@ function falhaDoMotivo(motivo: MotivoIndisponivel): Falha {
   return falha(motivo === 'conflito' ? 409 : 422, motivo === 'conflito' ? 'conflito' : motivo, MENSAGEM_MOTIVO[motivo])
 }
 
-/** Janela [00:00 local do dia, +24 h) em instantes UTC. O fuso de São Paulo não tem horário de verão hoje. */
-function janelaDoDia(data: string): { de: Date; ate: Date } {
-  const de = localParaUtc(data, '00:00')
-  return { de, ate: new Date(de.getTime() + MS_DIA) }
-}
-
 /** Busca os bloqueios na agenda externa. Falha de integração é registrada em `falhas` e devolvida como 502. */
 async function bloqueiosDoDia(ctx: Contexto, agendaExternaId: string, data: string): Promise<Resultado<Bloqueio[]>> {
-  const { de, ate } = janelaDoDia(data)
+  const { de, ate } = janelaDoDiaLocal(data)
   try {
     return { ok: true, valor: await ctx.agenda.listarBloqueios(agendaExternaId, de, ate) }
   } catch (erro) {
@@ -138,7 +131,7 @@ export async function consultarHorarios(ctx: Contexto, consulta: ConsultaHorario
   const profissional = buscarProfissional(ctx.banco, consulta.profissionalId)
   if (!profissional) return falha(422, 'profissional_desconhecido', 'Profissional não encontrado.')
 
-  const { de, ate } = janelaDoDia(consulta.data)
+  const { de, ate } = janelaDoDiaLocal(consulta.data)
   const expediente = expedienteDoDia(ctx.banco, profissional.id, utcParaLocal(de).diaSemana)
   if (!expediente) return { ok: true, valor: { data: consulta.data, horarios: [] } }
 
@@ -155,7 +148,7 @@ function novoToken(): string {
 }
 
 function ehConflitoDeUnicidade(erro: unknown): boolean {
-  return typeof erro === 'object' && erro !== null && 'code' in erro && String((erro as { code: unknown }).code).startsWith('SQLITE_CONSTRAINT')
+  return typeof erro === 'object' && erro !== null && 'code' in erro && String((erro as { code: unknown }).code) === 'SQLITE_CONSTRAINT_UNIQUE'
 }
 
 export async function reservar(ctx: Contexto, entrada: NovoAgendamento): Promise<Resultado<{ token: string }>> {
@@ -168,14 +161,14 @@ export async function reservar(ctx: Contexto, entrada: NovoAgendamento): Promise
   const bloqueios = await bloqueiosDoDia(ctx, profissional.agendaExternaId, dia.data)
   if (!bloqueios.ok) return bloqueios
 
-  const { de, ate } = janelaDoDia(dia.data)
+  const { de, ate } = janelaDoDiaLocal(dia.data)
   const expediente = expedienteDoDia(ctx.banco, profissional.id, dia.diaSemana)
   const fim = new Date(entrada.inicio.getTime() + servico.valor.duracaoMin * 60_000)
   const token = novoToken()
 
   // IMMEDIATE: a leitura de conflito e a escrita acontecem sob o mesmo bloqueio de escrita do SQLite.
   try {
-    return ctx.banco
+    const resultado = ctx.banco
       .transaction((): Resultado<{ token: string }> => {
         const agora = agoraDe(ctx)
         const ocupacoes = [...ocupacoesConfirmadas(ctx.banco, profissional.id, de, ate), ...paraOcupacoes(bloqueios.valor)]
@@ -199,6 +192,8 @@ export async function reservar(ctx: Contexto, entrada: NovoAgendamento): Promise
         return { ok: true, valor: { token } }
       })
       .immediate()
+    if (resultado.ok) dispararDespacho(ctx.banco)
+    return resultado
   } catch (erro) {
     // O índice único (profissional, início) é a última barreira contra reserva dupla.
     if (ehConflitoDeUnicidade(erro)) return falhaDoMotivo('conflito')
@@ -251,13 +246,19 @@ export async function reagendar(ctx: Contexto, token: string, inicio: Date): Pro
   const bloqueios = await bloqueiosDoDia(ctx, profissional.agendaExternaId, dia.data)
   if (!bloqueios.ok) return bloqueios
 
-  const { de, ate } = janelaDoDia(dia.data)
+  const { de, ate } = janelaDoDiaLocal(dia.data)
   const expediente = expedienteDoDia(ctx.banco, profissional.id, dia.diaSemana)
   const fim = new Date(inicio.getTime() + servico.duracaoMin * 60_000)
 
   try {
-    return ctx.banco
+    const resultado = ctx.banco
       .transaction((): Resultado<DetalheAgendamento> => {
+        // Relê dentro da transação: um cancelamento que ganhou a corrida vira 409, não 500.
+        const corrente = buscarPorToken(ctx.banco, token)
+        if (!corrente) return NAO_ENCONTRADO()
+        if (corrente.status === 'cancelado') {
+          return falha(409, 'agendamento_cancelado', 'Esse agendamento foi cancelado e não pode ser reagendado.')
+        }
         const agora = agoraDe(ctx)
         // O próprio agendamento não conta como ocupação: dá para mover 15 min dentro da própria janela.
         const ocupacoes = [...ocupacoesConfirmadas(ctx.banco, profissional.id, de, ate, atual.id), ...paraOcupacoes(bloqueios.valor)]
@@ -271,6 +272,8 @@ export async function reagendar(ctx: Contexto, token: string, inicio: Date): Pro
         return { ok: true, valor: paraDetalhe(depois) }
       })
       .immediate()
+    if (resultado.ok) dispararDespacho(ctx.banco)
+    return resultado
   } catch (erro) {
     if (ehConflitoDeUnicidade(erro)) return falhaDoMotivo('conflito')
     throw erro
@@ -283,7 +286,7 @@ export function cancelar(ctx: Contexto, token: string): Resultado<DetalheAgendam
   if (!atual) return NAO_ENCONTRADO()
   if (atual.status === 'cancelado') return { ok: true, valor: { ...paraDetalhe(atual), jaCancelado: true } }
 
-  return ctx.banco
+  const resultado = ctx.banco
     .transaction((): Resultado<DetalheAgendamento & { jaCancelado: boolean }> => {
       const dentro = buscarPorToken(ctx.banco, token)
       if (!dentro) return NAO_ENCONTRADO()
@@ -296,4 +299,6 @@ export function cancelar(ctx: Contexto, token: string): Resultado<DetalheAgendam
       return { ok: true, valor: { ...paraDetalhe(depois), jaCancelado: false } }
     })
     .immediate()
+  if (resultado.ok && !resultado.valor.jaCancelado) dispararDespacho(ctx.banco)
+  return resultado
 }
