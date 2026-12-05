@@ -119,7 +119,7 @@ a {
 }
 
 .aviso-demo p {
-  margin: 0;
+  margin: 0 auto;
   font-size: var(--texto-pequeno);
 }
 
