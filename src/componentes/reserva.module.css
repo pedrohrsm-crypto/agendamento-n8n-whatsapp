@@ -1,0 +1,60 @@
+.titulo {
+  font-size: var(--texto-grande);
+  margin-bottom: var(--espaco-4);
+}
+
+.detalhes {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+.detalhes div {
+  display: grid;
+  gap: var(--espaco-1);
+}
+
+.detalhes dt {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-pequeno);
+}
+
+.detalhes dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (min-width: 40rem) {
+  .detalhes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 0 var(--espaco-3);
+  border-radius: 62.4375rem;
+  font-size: var(--texto-pequeno);
+  border: 0.0625rem solid currentColor;
+}
+
+.etiqueta--confirmada {
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso);
+}
+
+.etiqueta--cancelada {
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro);
+}
+
+.painel {
+  margin-top: var(--espaco-6);
+  padding-top: var(--espaco-4);
+  border-top: 0.0625rem solid var(--cor-borda);
+}
+
+.painel h3 {
+  font-size: var(--texto-base);
+  margin-bottom: var(--espaco-3);
+}

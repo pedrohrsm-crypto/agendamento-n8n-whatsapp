@@ -1,0 +1,36 @@
+.legenda {
+  font-weight: 600;
+  margin: 0 0 var(--espaco-2);
+}
+
+.grade {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-2);
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+}
+
+.horario {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 0.0625rem solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.horario:hover {
+  border-color: var(--cor-primaria);
+}
+
+.horario[aria-pressed='true'] {
+  background: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+  color: var(--cor-primaria-texto);
+  font-weight: 700;
+}

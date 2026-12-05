@@ -100,19 +100,14 @@ export async function enviarMensagem(
   }
 
   const montada = montarMensagem(tipo, agendamento, ctx.urlApp)
+  let idExterno: string
   try {
-    const { idExterno } = await ctx.enviador.enviar({
+    ;({ idExterno } = await ctx.enviador.enviar({
       telefone: agendamento.clienteTelefone,
       template: montada.template,
       parametros: montada.parametros,
       texto: montada.texto,
-    })
-    inserirMensagem(
-      ctx.banco,
-      { agendamentoId, tipo, telefone: agendamento.clienteTelefone, texto: montada.texto, modo: ctx.enviador.modo, status: 'enviada', idExterno },
-      agora(),
-    )
-    return { ok: true, status: 'enviada', idExterno }
+    }))
   } catch (erro) {
     const mensagem = erro instanceof Error ? erro.message : String(erro)
     ctx.banco.transaction(() => {
@@ -130,4 +125,13 @@ export async function enviarMensagem(
     })()
     return { ok: false, status: 502, codigo: 'whatsapp_falhou', mensagem }
   }
+
+  // Fora do try: a mensagem já saiu. Se gravar falhar, o erro sobe como erro do app (não é falha de WhatsApp)
+  // e o lembrete continua reservado, para o n8n não reenviar uma mensagem que o cliente já recebeu.
+  inserirMensagem(
+    ctx.banco,
+    { agendamentoId, tipo, telefone: agendamento.clienteTelefone, texto: montada.texto, modo: ctx.enviador.modo, status: 'enviada', idExterno },
+    agora(),
+  )
+  return { ok: true, status: 'enviada', idExterno }
 }
