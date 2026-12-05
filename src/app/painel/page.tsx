@@ -7,6 +7,8 @@ import {
   ultimasMensagens,
   type AgendamentoDoDia,
 } from '@/db/mensagens'
+import { listarProfissionaisComServicos } from '@/db/profissionais'
+import { mascararTelefone } from '@/lib/telefone'
 import { janelaDoDiaLocal, formatarDataHora, formatarHora, utcParaLocal } from '@/lib/tempo'
 import styles from './painel.module.css'
 
@@ -49,7 +51,7 @@ export default async function PaginaPainel({ searchParams }: Readonly<{ searchPa
   const { de, ate } = janelaDoDiaLocal(data)
 
   const doDia = agendamentosNoIntervalo(banco, de, ate)
-  const profissionais = banco.prepare<[], { id: string; nome: string }>('SELECT id, nome FROM profissionais ORDER BY nome').all()
+  const profissionais = listarProfissionaisComServicos(banco)
   const grupos = porProfissional(doDia)
   const mensagens = ultimasMensagens(banco, 20)
   const pendentes = eventosPendentes(banco, 20)
@@ -104,7 +106,7 @@ export default async function PaginaPainel({ searchParams }: Readonly<{ searchPa
               <p key={m.id} className={`${styles.balao} ${m.status === 'falhou' ? styles['balao--falhou'] : ''}`} data-testid="mensagem">
                 <span className={styles.balao__meta}>
                   <span>{ROTULO_TIPO[m.tipo] ?? m.tipo}</span>
-                  <span>para {m.telefone}</span>
+                  <span>para {mascararTelefone(m.telefone)}</span>
                   <span>{formatarDataHora(m.criadoEm)}</span>
                   <span>modo {m.modo}</span>
                   <span className={`${styles.etiqueta} ${styles[`etiqueta--${m.status}`]}`}>{m.status === 'enviada' ? 'Enviada' : 'Falhou'}</span>
