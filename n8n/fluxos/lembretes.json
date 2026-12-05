@@ -1,0 +1,102 @@
+{
+  "id": "lembretes",
+  "name": "Lembretes de 24 h e 2 h",
+  "active": false,
+  "nodes": [
+    {
+      "id": "a2000000-0000-4000-8000-000000000001",
+      "name": "A cada 15 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 160],
+      "parameters": {
+        "rule": { "interval": [{ "field": "minutes", "minutesInterval": 15 }] }
+      }
+    },
+    {
+      "id": "a2000000-0000-4000-8000-000000000002",
+      "name": "Buscar lembretes de 24 h",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [320, 0],
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.APP_URL}}/api/n8n/lembretes",
+        "sendQuery": true,
+        "queryParameters": { "parameters": [{ "name": "janela", "value": "24h" }] },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "x-chave-n8n", "value": "={{$env.N8N_CHAVE_APP}}" }]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a2000000-0000-4000-8000-000000000003",
+      "name": "Enviar lembrete de 24 h",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [640, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.APP_URL}}/api/n8n/mensagens",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "x-chave-n8n", "value": "={{$env.N8N_CHAVE_APP}}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ agendamentoId: $json.agendamentoId, tipo: 'lembrete_24h' }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "a2000000-0000-4000-8000-000000000004",
+      "name": "Buscar lembretes de 2 h",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [320, 320],
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.APP_URL}}/api/n8n/lembretes",
+        "sendQuery": true,
+        "queryParameters": { "parameters": [{ "name": "janela", "value": "2h" }] },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "x-chave-n8n", "value": "={{$env.N8N_CHAVE_APP}}" }]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a2000000-0000-4000-8000-000000000005",
+      "name": "Enviar lembrete de 2 h",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [640, 320],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.APP_URL}}/api/n8n/mensagens",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "x-chave-n8n", "value": "={{$env.N8N_CHAVE_APP}}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ agendamentoId: $json.agendamentoId, tipo: 'lembrete_2h' }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "A cada 15 minutos": {
+      "main": [[
+        { "node": "Buscar lembretes de 24 h", "type": "main", "index": 0 },
+        { "node": "Buscar lembretes de 2 h", "type": "main", "index": 0 }
+      ]]
+    },
+    "Buscar lembretes de 24 h": { "main": [[{ "node": "Enviar lembrete de 24 h", "type": "main", "index": 0 }]] },
+    "Buscar lembretes de 2 h": { "main": [[{ "node": "Enviar lembrete de 2 h", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1", "errorWorkflow": "registro-falhas" }
+}
