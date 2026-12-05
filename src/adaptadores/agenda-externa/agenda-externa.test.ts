@@ -49,14 +49,14 @@ describe('agenda simulada', () => {
 describe('criarAgendaExterna', () => {
   it('sem chave usa o simulado e não avisa', () => {
     const aviso = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-    const agenda = criarAgendaExterna(lerConfig({}))
+    const agenda = criarAgendaExterna(lerConfig({ N8N_CHAVE_APP: 'chave-propria-de-teste' }))
     expect(agenda.modo).toBe('simulado')
     expect(aviso).not.toHaveBeenCalled()
   })
 
   it('modo real sem chave cai no simulado e emite um único console.warn com os avisos, sem vazar valores', () => {
     const aviso = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-    const config = lerConfig({ GOOGLE_AGENDA_MODO: 'real', WHATSAPP_MODO: 'real', WHATSAPP_TOKEN: 'segredo-x' })
+    const config = lerConfig({ N8N_CHAVE_APP: 'chave-propria-de-teste', GOOGLE_AGENDA_MODO: 'real', WHATSAPP_MODO: 'real', WHATSAPP_TOKEN: 'segredo-x' })
     const agenda = criarAgendaExterna(config)
     expect(agenda.modo).toBe('simulado')
     expect(aviso).toHaveBeenCalledTimes(1)
@@ -121,6 +121,17 @@ describe('Google freeBusy (fetch simulado)', () => {
     expect(() => mapearFreeBusy({ calendars: { x: { busy: [{ start: 'ontem', end: 'hoje' }] } } }, 'x')).toThrow(ErroAgendaExterna)
     expect(() => mapearFreeBusy({ calendars: {} }, 'x')).toThrow(ErroAgendaExterna)
     expect(() => mapearFreeBusy(null, 'x')).toThrow(ErroAgendaExterna)
+  })
+
+  it('a chamada leva um sinal de timeout; expirar vira ErroAgendaExterna (falha registrada pelo serviço)', async () => {
+    const buscar = vi.fn((_u: string, init: RequestInit) => {
+      expect(init.signal).toBeInstanceOf(AbortSignal)
+      return Promise.reject(new DOMException('The operation was aborted due to timeout', 'TimeoutError'))
+    })
+    const agenda = criarAgendaGoogle('t', buscar)
+    await expect(agenda.listarBloqueios('x', DE, ATE)).rejects.toThrow(ErroAgendaExterna)
+    await expect(agenda.listarBloqueios('x', DE, ATE)).rejects.toThrow(/timeout/)
+    expect(buscar).toHaveBeenCalledTimes(2)
   })
 
   it('HTTP de erro e falha de rede viram ErroAgendaExterna', async () => {

@@ -137,6 +137,22 @@ describe('reservar', () => {
     expect(contar(ctx, 'agendamentos', "status = 'confirmado'")).toBe(1)
   })
 
+  it('reserva concorrente com sobreposição parcial (11:00 e 11:15 do mesmo profissional): uma 201 e uma 409', async () => {
+    const ctx = novoCtx()
+    const resultados = await Promise.all([reservar(ctx, entrada('11:00')), reservar(ctx, entrada('11:15', { clienteTelefone: '+5511900000002' }))])
+    expect(resultados.map((r) => (r.ok ? 201 : r.status)).sort()).toEqual([201, 409])
+    expect(contar(ctx, 'agendamentos', "status = 'confirmado'")).toBe(1)
+    expect(contar(ctx, 'eventos_saida')).toBe(1)
+  })
+
+  it('o evento é gravado na mesma transação: se gravar o evento falha, nenhum agendamento fica gravado (e o erro não vira 409)', async () => {
+    const ctx = novoCtx()
+    ctx.banco.exec(`CREATE TRIGGER evento_quebrado BEFORE INSERT ON eventos_saida BEGIN SELECT RAISE(ABORT, 'falha de teste no evento'); END`)
+    await expect(reservar(ctx, entrada('09:00'))).rejects.toThrow(/falha de teste no evento/)
+    expect(contar(ctx, 'agendamentos')).toBe(0)
+    expect(contar(ctx, 'eventos_saida')).toBe(0)
+  })
+
   it('reserva concorrente por duas conexões ao mesmo arquivo (dois processos): uma 201 e uma 409', async () => {
     const pasta = mkdtempSync(join(tmpdir(), 'reserva-'))
     pastas.push(pasta)
@@ -250,6 +266,38 @@ describe('reagendar', () => {
     expect(await reagendar(ctx, 'nao-existe', localParaUtc(DATA, '10:00'))).toMatchObject({ ok: false, status: 404 })
     cancelar(ctx, token)
     expect(await reagendar(ctx, token, localParaUtc(DATA, '10:00'))).toMatchObject({ ok: false, status: 409, codigo: 'agendamento_cancelado' })
+  })
+})
+
+describe('reagendar em corrida com cancelar', () => {
+  it('o cancelamento que ganha a corrida vira 409 agendamento_cancelado (não 500) e nenhum evento reagendado é gravado', async () => {
+    let token = ''
+    // A agenda externa cancela o agendamento enquanto o reagendamento espera os bloqueios.
+    const agenda: AgendaExterna = {
+      modo: 'simulado',
+      listarBloqueios: () => {
+        cancelar(ctx, token)
+        return Promise.resolve([])
+      },
+    }
+    const ctx = novoCtx(agenda)
+    const r = await reservar(ctx, entrada('09:00'))
+    if (!r.ok) throw new Error('reserva falhou')
+    token = r.valor.token
+    const resultado = await reagendar(ctx, token, localParaUtc(DATA, '10:00'))
+    expect(resultado).toMatchObject({ ok: false, status: 409, codigo: 'agendamento_cancelado' })
+    expect(contar(ctx, 'eventos_saida', "tipo = 'agendamento.reagendado'")).toBe(0)
+    expect(contar(ctx, 'eventos_saida', "tipo = 'agendamento.cancelado'")).toBe(1)
+  })
+
+  it('o evento do reagendamento também é gravado na mesma transação (falha no evento: horário não muda)', async () => {
+    const ctx = novoCtx()
+    const r = await reservar(ctx, entrada('09:00'))
+    if (!r.ok) throw new Error('reserva falhou')
+    ctx.banco.exec(`CREATE TRIGGER evento_quebrado BEFORE INSERT ON eventos_saida BEGIN SELECT RAISE(ABORT, 'falha de teste no evento'); END`)
+    await expect(reagendar(ctx, r.valor.token, localParaUtc(DATA, '10:00'))).rejects.toThrow(/falha de teste no evento/)
+    const depois = detalhar(ctx, r.valor.token)
+    expect(depois.ok && depois.valor.inicio).toBe('2026-12-10T12:00:00.000Z')
   })
 })
 

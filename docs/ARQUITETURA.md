@@ -127,3 +127,10 @@ Resposta `502` do app conta como falha no fluxo (o nó HTTP não ignora erro) e 
 | `N8N_WEBHOOK_URL` | vazio (eventos ficam pendentes) | no compose: `http://n8n:5678/webhook` |
 | `N8N_CHAVE_APP` | `troque-esta-chave-de-demonstracao` | cabeçalho `x-chave-n8n` |
 | `APP_URL` | `http://localhost:3000` | usado pelo n8n (no compose: `http://app:3000`) |
+
+## 9. Acréscimos da frente whatsapp-eventos (contrato, sem quebrar o que o n8n já chama)
+- `POST /api/n8n/mensagens` também responde `404` (agendamento inexistente), `409` (`agendamento_cancelado` / `agendamento_ativo`: o tipo não combina com o estado) e `422` (corpo inválido). `confirmacao` e `cancelamento` também são idempotentes (`ja_enviada`).
+- `POST /api/n8n/falhas` responde `201 { id }` e `422` para origem fora de `app|n8n|whatsapp|agenda` ou mensagem vazia.
+- Lembrete é reservado (coluna `lembrete_*_em`) antes do envio e liberado se o envio falha: no máximo um envio por janela.
+- Despacho: no máximo 5 tentativas automáticas por evento; depois fica pendente e visível em `/painel`. Evento que falha segura os seguintes do mesmo agendamento.
+- `/painel?data=AAAA-MM-DD` (padrão: hoje): sem login, dados fictícios.
