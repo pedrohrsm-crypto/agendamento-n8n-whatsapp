@@ -216,3 +216,31 @@ describe('listarLembretesPendentes', () => {
     expect(listarLembretesPendentes(ctx.banco, '24h', AGORA)).toContainEqual({ agendamentoId: ids.dentro2 })
   })
 })
+
+describe('erro ao gravar depois de um envio bem-sucedido', () => {
+  function quebrarGravacaoDeMensagens(banco: Banco): void {
+    banco.exec(`CREATE TRIGGER falha_de_gravacao BEFORE INSERT ON mensagens WHEN NEW.status = 'enviada' BEGIN SELECT RAISE(ABORT, 'disco cheio'); END`)
+  }
+
+  it('sobe como erro do app: não vira 502 de WhatsApp, não registra falha de whatsapp e não libera o lembrete', async () => {
+    const enviador = enviadorContado()
+    const { ctx, msg } = novo(enviador)
+    await reservarEm(ctx, '09:00')
+    quebrarGravacaoDeMensagens(msg.banco)
+
+    await expect(enviarMensagem(msg, { agendamentoId: 1, tipo: 'lembrete_24h' })).rejects.toThrow('disco cheio')
+
+    expect(enviador.chamadas).toHaveLength(1) // a mensagem saiu de verdade
+    expect(contar(ctx, 'falhas', "origem = 'whatsapp'")).toBe(0)
+    // lembrete continua reservado: liberar faria o n8n reenviar uma mensagem que já saiu
+    expect(ctx.banco.prepare<[], { l: string | null }>('SELECT lembrete_24h_em AS l FROM agendamentos').get()?.l).not.toBeNull()
+  })
+
+  it('mensagem única (confirmação) também sobe como erro, sem 502', async () => {
+    const { ctx, msg } = novo(enviadorContado())
+    await reservarEm(ctx, '09:00')
+    quebrarGravacaoDeMensagens(msg.banco)
+    await expect(enviarMensagem(msg, { agendamentoId: 1, tipo: 'confirmacao' })).rejects.toThrow('disco cheio')
+    expect(contar(ctx, 'falhas', "origem = 'whatsapp'")).toBe(0)
+  })
+})

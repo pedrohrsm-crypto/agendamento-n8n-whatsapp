@@ -1,0 +1,124 @@
+.quem {
+  margin: 0 0 var(--espaco-4);
+  color: var(--cor-texto-suave);
+}
+
+.passos {
+  list-style: none;
+  margin: 0 0 var(--espaco-4);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espaco-2);
+}
+
+.passo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  min-width: 0;
+  padding-top: var(--espaco-2);
+  border-top: 0.25rem solid var(--cor-borda);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-pequeno);
+}
+
+.passo[aria-current='step'] {
+  border-top-color: var(--cor-primaria);
+  color: var(--cor-texto);
+  font-weight: 700;
+}
+
+.passo[data-feito='true'] {
+  border-top-color: var(--cor-sucesso);
+}
+
+.passo__numero {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 0.0625rem solid currentColor;
+  font-size: var(--texto-pequeno);
+}
+
+.passo[aria-current='step'] .passo__numero {
+  background: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+  color: var(--cor-primaria-texto);
+}
+
+.passo__rotulo {
+  min-width: 0;
+}
+
+.titulo_passo {
+  font-size: var(--texto-grande);
+  margin-bottom: var(--espaco-4);
+}
+
+.titulo_passo:focus-visible {
+  outline-offset: 0.25rem;
+}
+
+.servicos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.servico {
+  width: 100%;
+  min-height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 0.0625rem solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.servico:hover {
+  border-color: var(--cor-primaria);
+}
+
+.servico[aria-pressed='true'] {
+  background: var(--cor-primaria-suave);
+  border-color: var(--cor-primaria);
+  box-shadow: inset 0 0 0 0.0625rem var(--cor-primaria);
+}
+
+.servico__nome {
+  font-weight: 600;
+}
+
+.servico__duracao {
+  flex: none;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-pequeno);
+}
+
+.resumo {
+  margin: 0 0 var(--espaco-4);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-primaria-suave);
+  border-radius: var(--raio);
+}
+
+.link_reserva {
+  margin: 0;
+  padding: var(--espaco-3);
+  border: 0.0625rem dashed var(--cor-borda);
+  border-radius: var(--raio);
+  font-size: var(--texto-pequeno);
+}

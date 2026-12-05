@@ -1,9 +1,18 @@
+import Link from 'next/link'
 import { obterBanco } from '@/db/conexao'
 import { listarProfissionaisComServicos } from '@/db/profissionais'
 import styles from './page.module.css'
 
 // Lê o banco a cada requisição: a lista vem dos dados, não do build.
 export const dynamic = 'force-dynamic'
+
+/** Duas iniciais do nome, para o avatar (sem foto: nada de imagem de pessoa real). */
+function iniciais(nome: string): string {
+  const partes = nome.split(/\s+/).filter(Boolean)
+  const primeira = partes[0]?.[0] ?? ''
+  const ultima = partes.length > 1 ? (partes.at(-1)?.[0] ?? '') : ''
+  return `${primeira}${ultima}`.toUpperCase()
+}
 
 export default function PaginaInicial() {
   const profissionais = listarProfissionaisComServicos(obterBanco())
@@ -19,8 +28,15 @@ export default function PaginaInicial() {
         <ul className={styles.lista} aria-label="Profissionais">
           {profissionais.map((p) => (
             <li key={p.id} className={styles.cartao} data-testid="profissional">
-              <h2 className={styles.nome}>{p.nome}</h2>
-              <p className={styles.especialidade}>{p.especialidade}</p>
+              <div className={styles.topo}>
+                <span className={styles.avatar} aria-hidden="true">
+                  {iniciais(p.nome)}
+                </span>
+                <div>
+                  <h2 className={styles.nome}>{p.nome}</h2>
+                  <p className={styles.especialidade}>{p.especialidade}</p>
+                </div>
+              </div>
               <ul className={styles.servicos} aria-label={`Serviços de ${p.nome}`}>
                 {p.servicos.map((s) => (
                   <li key={s.id}>
@@ -28,6 +44,9 @@ export default function PaginaInicial() {
                   </li>
                 ))}
               </ul>
+              <Link className={styles.agendar} href={`/agendar/${p.id}`}>
+                Agendar com {p.nome.split(' ')[0]}
+              </Link>
             </li>
           ))}
         </ul>
