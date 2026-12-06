@@ -1,0 +1,27 @@
+.lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1) var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--altura-alvo);
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: var(--espessura-foco) solid transparent;
+}
+
+.item:hover {
+  text-decoration: underline;
+}
+
+.item[aria-current='page'] {
+  font-weight: 600;
+  border-bottom-color: var(--cor-agora);
+}

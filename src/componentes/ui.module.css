@@ -7,6 +7,7 @@
 
 .titulo {
   font-size: var(--texto-titulo);
+  line-height: var(--altura-linha-h1);
 }
 
 .apoio {
@@ -14,12 +15,86 @@
   margin: var(--espaco-2) 0 var(--espaco-6);
 }
 
-.cartao {
+.cartao,
+.folha {
   background: var(--cor-superficie);
   border: 0.0625rem solid var(--cor-borda);
-  border-radius: var(--raio);
+  border-radius: var(--raio-folha);
   box-shadow: var(--sombra-cartao);
   padding: var(--espaco-4);
+}
+
+/* Cartão da confirmação final: sombra açafrão deslocada (só ele usa). */
+.folha--confirmacao {
+  box-shadow: var(--sombra-confirmacao);
+}
+
+/* Aba de seção: retângulo com raio só nos cantos de cima, encostado na folha logo abaixo. */
+.aba {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--altura-alvo);
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 0.0625rem solid var(--cor-borda);
+  border-bottom: 0;
+  border-radius: var(--raio) var(--raio) 0 0;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.aba[aria-current] {
+  border-top: 0.1875rem solid var(--cor-agora);
+}
+
+/* Chip em pílula; o status vai sempre em palavra, com ícone opcional. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  padding: 0 var(--espaco-3);
+  border-radius: var(--raio-pilula);
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+  line-height: var(--altura-linha-pequeno);
+  white-space: nowrap;
+}
+
+.chip--neutro {
+  background: var(--cor-neutro-fundo);
+  color: var(--cor-texto);
+}
+
+.chip--agora {
+  background: var(--cor-agora);
+  color: var(--cor-agora-texto);
+}
+
+.chip--sucesso {
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso);
+}
+
+.chip--erro {
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro);
+}
+
+/* Estado vazio, carregando ou erro: folha em branco, frase curta, uma ação. */
+.estado {
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-8) var(--espaco-4);
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+.ilustracao {
+  width: 5rem;
+  height: 5rem;
+  color: var(--cor-contorno);
 }
 
 .botoes {
@@ -33,10 +108,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
+  min-height: var(--altura-alvo);
   padding: var(--espaco-2) var(--espaco-4);
   border-radius: var(--raio);
-  border: 0.0625rem solid var(--cor-primaria);
+  border: var(--espessura-contorno) solid var(--cor-primaria);
   background: var(--cor-primaria);
   color: var(--cor-primaria-texto);
   font: inherit;
@@ -72,9 +147,9 @@
 }
 
 .campo input {
-  min-height: 2.75rem;
+  min-height: var(--altura-alvo);
   padding: var(--espaco-2) var(--espaco-3);
-  border: 0.0625rem solid var(--cor-borda);
+  border: var(--espessura-contorno) solid var(--cor-contorno);
   border-radius: var(--raio);
   background: var(--cor-superficie);
   color: var(--cor-texto);

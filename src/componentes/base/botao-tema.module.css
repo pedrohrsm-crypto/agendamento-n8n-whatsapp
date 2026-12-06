@@ -1,0 +1,18 @@
+.botao {
+  display: inline-grid;
+  place-items: center;
+  width: var(--altura-alvo);
+  height: var(--altura-alvo);
+  padding: 0;
+  border: var(--espessura-contorno) solid currentcolor;
+  border-radius: var(--raio);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.botao[aria-pressed='true'] {
+  background: var(--cor-agora);
+  border-color: var(--cor-agora);
+  color: var(--cor-agora-texto);
+}

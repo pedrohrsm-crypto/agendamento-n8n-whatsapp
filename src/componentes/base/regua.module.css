@@ -1,0 +1,79 @@
+.regua {
+  width: 100%;
+  padding: var(--espaco-6) var(--margem-pagina) var(--espaco-6);
+  max-width: var(--largura-maxima);
+  margin: 0 auto;
+}
+
+.trilha {
+  position: relative;
+  height: var(--espaco-2);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-borda);
+}
+
+.marca,
+.marcaForte {
+  position: absolute;
+  top: 50%;
+  left: var(--posicao);
+  width: var(--espessura-contorno);
+  background: var(--cor-contorno);
+  transform: translate(-50%, -50%);
+}
+
+.marca {
+  height: var(--espaco-3);
+}
+
+.marcaForte {
+  height: var(--espaco-4);
+}
+
+.numero {
+  position: absolute;
+  top: calc(100% + var(--espaco-1));
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--cor-texto-suave);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-weight: 500;
+  line-height: var(--altura-linha-pequeno);
+  white-space: nowrap;
+}
+
+.agora {
+  position: absolute;
+  top: 50%;
+  left: var(--posicao);
+  width: var(--espaco-1);
+  height: var(--espaco-8);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-agora);
+  transform: translate(-50%, -50%);
+}
+
+.agoraRotulo,
+.agoraRotuloEsquerda {
+  position: absolute;
+  bottom: calc(100% + var(--espaco-1));
+  padding: 0 var(--espaco-2);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-agora);
+  color: var(--cor-agora-texto);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-weight: 500;
+  line-height: var(--altura-linha-pequeno);
+  white-space: nowrap;
+}
+
+/* O rótulo parte do centro da marca e cresce para dentro da régua, sem passar da borda da página. */
+.agoraRotulo {
+  left: 50%;
+}
+
+.agoraRotuloEsquerda {
+  right: 50%;
+}
