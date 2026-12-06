@@ -37,5 +37,5 @@ Leia [`guia-visual.md`](guia-visual.md) inteiro, inclusive as **Adaptações do 
 - Antes de tirar o PR do rascunho: `/code-review high <número do PR>`, linha `Revisão local: N achados · N corrigidos · N justificados` no PR.
 
 ## Entrega
-PR para a `main` no template do projeto, com portões medidos e capturas (claro/escuro × 360/1280) num commit da branch auxiliar `front/<nome>-capturas`, com um link por imagem no corpo do PR (nunca na branch da frente nem em `docs/img/`).
+PR para a `main` no template do projeto, com portões medidos e capturas (claro/escuro × 360/1280) num commit da branch auxiliar `front/<nome>-capturas`, com um link por imagem no corpo do PR (nunca na branch da frente nem em `docs/img/`). Gere a lista de links por script a partir de `git ls-tree` da branch de capturas, com o **SHA fixo** do commit (`/blob/<sha>/…`), sem crases (lição do #32).
 Acompanhe o próprio PR até o CI verde. Nunca faça merge. Fim com `=== FIM DE TRABALHO ===`.
