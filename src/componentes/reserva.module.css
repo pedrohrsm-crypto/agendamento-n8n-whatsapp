@@ -4,11 +4,6 @@
   margin-bottom: var(--espaco-4);
 }
 
-.mono {
-  font-family: var(--fonte-mono);
-  font-weight: 500;
-}
-
 .detalhes {
   display: grid;
   gap: var(--espaco-3);
@@ -31,7 +26,7 @@
   font-weight: 600;
 }
 
-.detalhes dd.mono {
+.detalhes dd.hora {
   font-weight: 500;
 }
 
@@ -59,14 +54,8 @@
   color: var(--cor-erro);
 }
 
-.tempo__marco[data-estado='proximo'] svg {
+.tempo__marco[data-estado='marcado'] svg {
   color: var(--cor-texto-suave);
-}
-
-.com_icone {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--espaco-2);
 }
 
 .painel {
@@ -95,8 +84,9 @@
   color: var(--cor-erro);
 }
 
-/* Botão destrutivo vazado: contorno e texto na cor de erro. */
-.cancelar {
+/* Botão destrutivo vazado: contorno e texto na cor de erro. `button.` sobe a especificidade acima de ui.botao,
+   para a ordem dos arquivos no pacote não decidir qual pintura vale. */
+button.cancelar {
   background: transparent;
   border-color: var(--cor-erro);
   color: var(--cor-erro);

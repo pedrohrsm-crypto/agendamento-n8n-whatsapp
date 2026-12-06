@@ -17,11 +17,6 @@
   white-space: nowrap;
 }
 
-.mono {
-  font-family: var(--fonte-mono);
-  font-weight: 500;
-}
-
 /* Indicador de 3 passos: fica no topo enquanto a pessoa rola. */
 .barra {
   position: sticky;
@@ -172,13 +167,6 @@
   padding: var(--espaco-3) var(--espaco-4);
   background: var(--cor-primaria-suave);
   border-radius: var(--raio);
-}
-
-/* Mensagens com ícone à esquerda (erro e aviso nunca dependem só da cor). */
-.com_icone {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--espaco-2);
 }
 
 .erro_campo {

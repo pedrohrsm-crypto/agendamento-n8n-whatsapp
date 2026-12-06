@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { formatarDataExtenso, formatarHora } from '@/lib/tempo'
 import { Icone } from './base/Icones'
 import { MENSAGEM_HORARIO_OCUPADO, postarJson, type ErroApi } from './api-cliente'
+import comuns from './cliente.module.css'
 import styles from './fluxo.module.css'
 import { SeletorHorario } from './SeletorHorario'
 import ui from './ui.module.css'
@@ -156,10 +157,10 @@ export function FluxoAgendamento({ profissionalId, profissionalNome, especialida
         {passo === 'horario' && servico ? (
           <>
             <p className={ui.dica}>
-              {servico.nome} · <span className={styles.mono}>{servico.duracaoMin} min</span> · horários no fuso de São Paulo
+              {servico.nome} · <span className={comuns.mono}>{servico.duracaoMin} min</span> · horários no fuso de São Paulo
             </p>
             {erro ? (
-              <p className={`${ui.alerta} ${styles.com_icone}`} role="alert">
+              <p className={`${ui.alerta} ${comuns.com_icone}`} role="alert">
                 <Icone nome="alerta" />
                 {erro.mensagem}
               </p>
@@ -194,15 +195,15 @@ export function FluxoAgendamento({ profissionalId, profissionalNome, especialida
               {servico.nome} com {profissionalNome}
               <br />
               <strong>
-                {formatarDataExtenso(inicio)}, às <span className={styles.mono}>{formatarHora(inicio)}</span>
+                {formatarDataExtenso(inicio)}, às <span className={comuns.mono}>{formatarHora(inicio)}</span>
               </strong>
             </p>
-            <p className={`${ui.aviso} ${styles.com_icone}`} role="note">
+            <p className={`${ui.aviso} ${comuns.com_icone}`} role="note">
               <Icone nome="alerta" />
               Demonstração: não use dados reais. Nenhuma mensagem é enviada de verdade.
             </p>
             {erro ? (
-              <p className={`${ui.alerta} ${styles.com_icone}`} role="alert">
+              <p className={`${ui.alerta} ${comuns.com_icone}`} role="alert">
                 <Icone nome="alerta" />
                 {erro.mensagem}
               </p>

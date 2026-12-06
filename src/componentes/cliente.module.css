@@ -1,0 +1,12 @@
+/* Peças das telas do cliente usadas por mais de um componente (o ui.module.css é da base e não muda aqui). */
+.mono {
+  font-family: var(--fonte-mono);
+  font-weight: 500;
+}
+
+/* Mensagens com ícone à esquerda: erro e aviso nunca dependem só da cor. */
+.com_icone {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+}

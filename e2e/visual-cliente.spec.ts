@@ -101,7 +101,15 @@ test('confirmação em display mono com a sombra açafrão; a reserva abre com c
   const tamanho = await horaGrande.evaluate((el) => parseFloat(getComputedStyle(el).fontSize) / parseFloat(getComputedStyle(document.documentElement).fontSize))
   expect(tamanho).toBe(2.75) // display: 2,75 rem
   const sombra = await page.getByRole('region', { name: 'Reserva confirmada' }).evaluate((el) => getComputedStyle(el).boxShadow)
-  expect(sombra).toContain('rgb(240, 162, 2)') // só o cartão de confirmação leva a sombra açafrão deslocada
+  const agora = await page.evaluate(() => {
+    const sonda = document.createElement('span')
+    sonda.style.color = 'var(--cor-agora)'
+    document.body.append(sonda)
+    const valor = getComputedStyle(sonda).color
+    sonda.remove()
+    return valor
+  })
+  expect(sombra).toContain(agora) // só o cartão de confirmação leva a sombra deslocada, na cor do token
   await semRolagemHorizontal(page)
 
   await page.goto((await page.getByTestId('link-reserva').getAttribute('href')) ?? '')
@@ -109,7 +117,11 @@ test('confirmação em display mono com a sombra açafrão; a reserva abre com c
   await expect(page.getByRole('list', { name: 'Andamento da reserva' })).toContainText('Reserva registrada')
   await expect(page.getByRole('list', { name: 'Andamento da reserva' })).toContainText(`às ${hora}`)
 
-  await page.getByRole('button', { name: 'Cancelar reserva' }).click()
+  // O botão de cancelar é vazado, na cor de erro (não o preenchido do primário).
+  const cancelar = page.getByRole('button', { name: 'Cancelar reserva' })
+  expect(await cancelar.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)')
+  expect(await cancelar.evaluate((el) => getComputedStyle(el).color)).not.toBe(await page.getByRole('button', { name: 'Reagendar' }).evaluate((el) => getComputedStyle(el).color))
+  await cancelar.click()
   const dialogo = page.getByRole('alertdialog', { name: 'Cancelar esta reserva?' })
   await expect(dialogo).toBeVisible()
   await expect(dialogo.getByRole('button', { name: 'Sim, cancelar reserva' })).toBeVisible()

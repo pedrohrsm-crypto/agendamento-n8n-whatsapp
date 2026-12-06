@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { AcoesReserva } from '@/componentes/AcoesReserva'
 import { Chip } from '@/componentes/base/Chip'
 import { Icone } from '@/componentes/base/Icones'
+import comuns from '@/componentes/cliente.module.css'
 import styles from '@/componentes/reserva.module.css'
 import ui from '@/componentes/ui.module.css'
 import { obterBanco } from '@/db/conexao'
@@ -38,7 +39,7 @@ export default async function PaginaReserva({ params }: Readonly<{ params: Promi
       <p className={ui.apoio}>Olá, {reserva.clienteNome}. Aqui você vê, reagenda ou cancela o seu horário.</p>
 
       {cancelada ? (
-        <p className={`${ui.alerta} ${styles.com_icone}`} role="status" data-testid="reserva-cancelada">
+        <p className={`${ui.alerta} ${comuns.com_icone}`} role="status" data-testid="reserva-cancelada">
           <Icone nome="alerta" />
           Esta reserva foi cancelada.
         </p>
@@ -55,7 +56,7 @@ export default async function PaginaReserva({ params }: Readonly<{ params: Promi
           </div>
           <div>
             <dt>Horário</dt>
-            <dd data-testid="reserva-hora" className={styles.mono}>
+            <dd data-testid="reserva-hora" className={`${comuns.mono} ${styles.hora}`}>
               {formatarHora(reserva.inicio)} às {formatarHora(reserva.fim)}
             </dd>
           </div>
@@ -89,11 +90,11 @@ export default async function PaginaReserva({ params }: Readonly<{ params: Promi
               <span>Reserva cancelada</span>
             </li>
           ) : (
-            <li className={styles.tempo__marco} data-estado="proximo">
+            <li className={styles.tempo__marco} data-estado="marcado">
               <Icone nome="relogio" />
               <span>
-                Atendimento em <span className={styles.mono}>{formatarData(reserva.inicio)}</span> às{' '}
-                <span className={styles.mono}>{formatarHora(reserva.inicio)}</span>
+                Atendimento em <span className={comuns.mono}>{formatarData(reserva.inicio)}</span> às{' '}
+                <span className={comuns.mono}>{formatarHora(reserva.inicio)}</span>
               </span>
             </li>
           )}
