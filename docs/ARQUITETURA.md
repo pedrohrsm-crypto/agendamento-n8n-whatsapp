@@ -127,6 +127,7 @@ Resposta `502` do app conta como falha no fluxo (o nó HTTP não ignora erro) e 
 | `N8N_WEBHOOK_URL` | vazio (eventos ficam pendentes) | no compose: `http://n8n:5678/webhook` |
 | `N8N_CHAVE_APP` | `troque-esta-chave-de-demonstracao` | cabeçalho `x-chave-n8n` |
 | `APP_URL` | `http://localhost:3000` | usado pelo n8n (no compose: `http://app:3000`) |
+| `DEMO_SOMENTE_LEITURA` | vazio | `1`/`true`/`sim` liga o modo demonstração (somente leitura, banco em `/tmp/app.db`, WhatsApp, Google Agenda e n8n desligados). **Na Vercel o modo liga sozinho** (`VERCEL=1`, definida pela plataforma), então a variável é opcional lá; fora da Vercel só ela liga o modo. Veja `docs/DEMO.md` |
 
 ## 9. Acréscimos da frente whatsapp-eventos (contrato, sem quebrar o que o n8n já chama)
 - `POST /api/n8n/mensagens` também responde `404` (agendamento inexistente), `409` (`agendamento_cancelado` / `agendamento_ativo`: o tipo não combina com o estado) e `422` (corpo inválido). `confirmacao` e `cancelamento` também são idempotentes (`ja_enviada`).
