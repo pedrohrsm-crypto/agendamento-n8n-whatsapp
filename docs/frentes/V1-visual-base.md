@@ -30,7 +30,9 @@ _Aguardando o guia visual do Estúdio: paleta claro/escuro, fontes, escala tipog
 - Contraste AA nos temas claro e escuro, foco visível, 360 px e 1280 px sem rolagem horizontal (captura no PR).
 - Nenhuma imagem ou marca de terceiros; nenhum nome de cliente, plataforma de freelance ou modelo de IA.
 - Cores só como tokens em `globals.css`; nenhum hex literal ou `px` novo fora dele.
-- Portões 1–6 do `CLAUDE.md`; commits `tipo(<frente>): texto (#issue)`, só por caminho.
+- Preservar: `data-testid` usados nos e2e, máscaras de `src/lib/privacidade.ts` e o e2e que confere o HTML público, aviso de demonstração, estados vazio/carregando/erro.
+- Portões 1–6 do `CLAUDE.md` com Node 22 real (`/opt/node22-stock/bin`), terminando com `git status --porcelain` vazio; commits `tipo(<frente>): texto (#issue)`, só por caminho.
+- Antes de tirar o PR do rascunho: `/code-review high <número do PR>`, linha `Revisão local: N achados · N corrigidos · N justificados` no PR.
 
 ## Entrega
 PR para a `main` no template do projeto, com portões medidos e capturas (claro/escuro × 360/1280).

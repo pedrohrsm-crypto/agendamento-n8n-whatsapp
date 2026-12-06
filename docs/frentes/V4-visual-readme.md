@@ -14,7 +14,8 @@ Regravar prints e GIF com o visual novo e atualizar o README, mantendo as seçõ
 
 ## Critério de aceite (verificável)
 - [ ] Prints novos gerados por `npx tsx scripts/capturas.ts` (reproduzíveis), incluindo pelo menos um no tema escuro.
-- [ ] GIF novo ≤ 5 MB, mesmo roteiro (reserva → confirmação no painel → reagendamento → cancelamento).
+- [ ] GIF novo ≤ 5 MB, mesmo roteiro (reserva → confirmação no painel → reagendamento → cancelamento); a legenda não cobre botão em nenhum quadro (no GIF atual, o quadro 2 cobre metade de dois).
+- [ ] Capturas em pt-BR: `locale` e `timezoneId` no contexto **e** `--lang`/`LANG`/`LANGUAGE` no launch; overlays retirados antes de cada print.
 - [ ] README com as mesmas seções da D7; todo número vem de comando rodado, com a data.
 - [ ] `git grep -nEi '\b(sonnet|opus|haiku|anthropic)\b' -- . ':!CLAUDE.md' ':!.claude/'` vazio.
 - [ ] O deploy da demo é feito pelo PM depois do merge; a frente não mexe na Vercel.
@@ -28,7 +29,9 @@ _Aguardando o guia visual do Estúdio: paleta claro/escuro, fontes, escala tipog
 - Contraste AA nos temas claro e escuro, foco visível, 360 px e 1280 px sem rolagem horizontal (captura no PR).
 - Nenhuma imagem ou marca de terceiros; nenhum nome de cliente, plataforma de freelance ou modelo de IA.
 - Cores só como tokens em `globals.css`; nenhum hex literal ou `px` novo fora dele.
-- Portões 1–6 do `CLAUDE.md`; commits `tipo(<frente>): texto (#issue)`, só por caminho.
+- Preservar: `data-testid` usados nos e2e, máscaras de `src/lib/privacidade.ts` e o e2e que confere o HTML público, aviso de demonstração, estados vazio/carregando/erro.
+- Portões 1–6 do `CLAUDE.md` com Node 22 real (`/opt/node22-stock/bin`), terminando com `git status --porcelain` vazio; commits `tipo(<frente>): texto (#issue)`, só por caminho.
+- Antes de tirar o PR do rascunho: `/code-review high <número do PR>`, linha `Revisão local: N achados · N corrigidos · N justificados` no PR.
 
 ## Entrega
 PR para a `main` no template do projeto, com portões medidos e capturas (claro/escuro × 360/1280).
