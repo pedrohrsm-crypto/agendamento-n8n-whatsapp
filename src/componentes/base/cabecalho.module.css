@@ -12,6 +12,8 @@
 .painel {
   background: var(--cor-faixa);
   color: var(--cor-faixa-texto);
+  /* A faixa é tinta nos dois temas: o indicador da navegação usa o açafrão. */
+  --cor-indicador: var(--cor-indicador-faixa);
 }
 
 .interno {

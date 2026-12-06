@@ -23,5 +23,5 @@
 
 .item[aria-current='page'] {
   font-weight: 600;
-  border-bottom-color: var(--cor-agora);
+  border-bottom-color: var(--cor-indicador);
 }

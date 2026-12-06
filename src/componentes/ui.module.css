@@ -45,7 +45,7 @@
 }
 
 .aba[aria-current] {
-  border-top: 0.1875rem solid var(--cor-agora);
+  border-top: 0.1875rem solid var(--cor-indicador);
 }
 
 /* Chip em pílula; o status vai sempre em palavra, com ícone opcional. */

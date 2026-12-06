@@ -77,6 +77,10 @@ const PARES_TEXTO: ReadonlyArray<readonly [string, string]> = [
 const PARES_NAO_TEXTO: ReadonlyArray<readonly [string, string]> = [
   ['--cor-contorno', '--cor-fundo'],
   ['--cor-contorno', '--cor-superficie'],
+  // Indicador de página atual (aria-current) e de aba ativa: WCAG 1.4.11, 3:1 contra o fundo em que aparece.
+  ['--cor-indicador', '--cor-fundo'],
+  ['--cor-indicador', '--cor-superficie'],
+  ['--cor-indicador-faixa', '--cor-faixa'],
 ]
 
 // O anel de foco é duplo (A4). O contorno que separa o foco do fundo é o açafrão no escuro e a tinta no claro:

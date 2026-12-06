@@ -93,8 +93,32 @@ test('o painel mostra a régua de horários e o cabeçalho com a data do dia', a
   await expect(page.locator('header time')).toHaveText(/^\d{2}\/\d{2}\/\d{4}$/)
 })
 
-test('sem rolagem horizontal nos dois temas, no cliente e no painel', async ({ page }) => {
-  for (const caminho of ['/', '/agendar/ana-ribeiro', '/painel']) {
+// Um profissional e um dia por projeto (os dois projetos rodam em paralelo no mesmo banco), longe dos outros e2e.
+const RESERVA_POR_PROJETO: Record<string, { profissional: string; servico: string; dias: number }> = {
+  'celular-360': { profissional: 'diego-alves', servico: 'massagem-esportiva', dias: 53 },
+  'desktop-1280': { profissional: 'carla-mendes', servico: 'design-de-sobrancelha', dias: 54 },
+}
+
+function dataDaquiA(dias: number): string {
+  const d = new Date(Date.now() + dias * 24 * 60 * 60 * 1000)
+  if (d.getUTCDay() === 0) d.setUTCDate(d.getUTCDate() + 1)
+  return d.toISOString().slice(0, 10)
+}
+
+test('sem rolagem horizontal nos dois temas, no cliente (inclusive a reserva) e no painel', async ({ page, request }, info) => {
+  const alvo = RESERVA_POR_PROJETO[info.project.name]
+  if (!alvo) throw new Error(`Projeto sem profissional reservado: ${info.project.name}`)
+  const h = await request.get('/api/horarios', { params: { profissional: alvo.profissional, servico: alvo.servico, data: dataDaquiA(alvo.dias) } })
+  const { horarios } = (await h.json()) as { horarios: string[] }
+  const inicio = horarios[0]
+  if (!inicio) throw new Error('faltam horários livres no dia de teste')
+  const reserva = await request.post('/api/agendamentos', {
+    data: { profissionalId: alvo.profissional, servicoId: alvo.servico, inicio, clienteNome: 'Cliente Tema', clienteTelefone: '+55 11 90000-0004' },
+  })
+  expect(reserva.status()).toBe(201)
+  const { token } = (await reserva.json()) as { token: string }
+
+  for (const caminho of ['/', '/agendar/ana-ribeiro', `/reserva/${token}`, '/painel']) {
     await page.goto(caminho)
     for (const tema of ['claro', 'escuro']) {
       await page.evaluate((t) => document.documentElement.setAttribute('data-tema', t), tema)

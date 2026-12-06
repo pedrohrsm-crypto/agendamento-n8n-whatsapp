@@ -95,6 +95,9 @@
   --cor-faixa-texto: #f4e5c8;
   --cor-faixa-apoio: #b9b3a6;
   /* Foco: no claro o açafrão sobre areia dá ~1,8:1, então o anel é duplo (açafrão por fora, tinta por dentro). */
+  /* Indicador de estado (página atual, aba ativa): precisa de 3:1 contra o fundo; açafrão sobre areia dá ~1,8:1. */
+  --cor-indicador: var(--cor-acao);
+  --cor-indicador-faixa: #f0a202;
   --cor-foco: #f0a202;
   --cor-foco-interno: #161a2e;
   --sombra-cartao: 0 0.125rem 0 #e2d6bf, 0 0.5rem 1.5rem rgb(22 26 46 / 8%);
@@ -130,6 +133,8 @@
   --cor-faixa-texto: #f4e5c8;
   --cor-faixa-apoio: #b9b3a6;
   /* Foco: açafrão sobre tinta já passa de 3:1; o anel interno some na cor do fundo. */
+  --cor-indicador: #f0a202;
+  --cor-indicador-faixa: #f0a202;
   --cor-foco: #f0a202;
   --cor-foco-interno: #0f1320;
   --sombra-cartao: none;
