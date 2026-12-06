@@ -70,7 +70,7 @@ Fechar o MVP: integrar #22 e este registro, conferir CI verde na `main`, aviso "
 Transcritas das mensagens do Maestro (03 a 05-Dez), sem reescrever:
 - "Libere as próximas frentes, no máximo 1 ativa por vez até nova ordem (o limite de 5 h da conta estourou com 7 MVPs em paralelo). No brief de cada frente, peça o aviso "PR PRONTO: <repo>#<n>" à sua sessão." — cumprido.
 - "O app pode ter uma demo só de telas: somente leitura, com seed, sem login real e sem dado pessoal, com WhatsApp e Google Agenda só em modo simulado. O n8n fica só no docker-compose local. Link no README." — cumprido (#19, #21, #22).
-- "No fim, antes do MVP PRONTO, rode git grep -n -i -E '\b(sonnet|opus|haiku|anthropic)\b' fora de CLAUDE.md e .claude/ e limpe o que aparecer." — rodado em 2026-12-06 01:00 UTC na `main` e nos PRs #11–#21: vazio; repetir depois do #22.
+- "No fim, antes do MVP PRONTO, rode o git grep de nomes de modelo fora de CLAUDE.md e .claude/ e limpe o que aparecer." (transcrição resumida: a expressão original lista os nomes) — rodado em 2026-12-06 01:00 UTC na `main` e nos PRs #11–#21: vazio; repetir depois do #22.
 
 ## Não medido
 - `docker compose up` real e o ciclo completo com o n8n rodando.
