@@ -1,62 +1,144 @@
-/* Tokens de cor, tipografia e espaço. Tamanhos em rem. As páginas (F3) usam só estas variáveis. */
+/*
+ * Tokens do redesign "folha de agenda noturna": cores dos dois temas, tipografia, espaço, raios e sombras.
+ * É o ÚNICO arquivo com hex e tamanhos fixos: o resto do app usa só estas variáveis (tamanhos em rem).
+ * O tema vem de `data-tema` no <html> ("claro" ou "escuro"); sem o atributo vale o claro.
+ * O teste `src/app/tokens.test.ts` mede o contraste dos pares abaixo nos dois temas.
+ */
+
+/* Estrutura: não muda com o tema. */
 :root {
-  --cor-fundo: #f6f7f9;
-  --cor-superficie: #ffffff;
-  --cor-texto: #1f2933;
-  --cor-texto-suave: #52606d;
-  --cor-primaria: #0b5cad;
-  --cor-primaria-texto: #ffffff;
-  --cor-borda: #cbd2d9;
-  --cor-foco: #b45309;
-  --cor-erro: #b42318;
-  --cor-sucesso: #166534;
-  /* F3: tokens das páginas de agendamento */
-  --cor-primaria-suave: #e6f0fa;
-  --cor-erro-fundo: #fdecea;
-  --cor-erro-contraste: #ffffff;
-  --cor-sucesso-fundo: #e7f5ec;
-  --cor-aviso-fundo: #fff4e0;
-  --cor-aviso-borda: #d9a441;
-  --sombra-cartao: 0 0.0625rem 0.125rem rgb(31 41 51 / 8%);
+  /* Fontes: as variáveis --fonte-carregada-* vêm de next/font/local (src/app/layout.tsx). */
+  --fonte-titulo: var(--fonte-carregada-titulo), Georgia, 'Times New Roman', serif;
+  --fonte-base: var(--fonte-carregada-base), system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --fonte-mono: var(--fonte-carregada-mono), ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  --fonte-base: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --texto-pequeno: 0.875rem;
+  /* Escala tipográfica (rem, base 16). */
+  --texto-display: 2.75rem;
+  --texto-h1: 2.25rem;
+  --texto-h2: 1.75rem;
+  --texto-h3: 1.25rem;
   --texto-base: 1rem;
-  --texto-grande: 1.25rem;
-  --texto-titulo: 1.75rem;
-  --altura-linha: 1.5;
+  --texto-pequeno: 0.875rem;
+  --altura-linha-display: 1.05;
+  --altura-linha-h1: 1.1;
+  --altura-linha-h2: 1.2;
+  --altura-linha-h3: 1.3;
+  --altura-linha: 1.55;
+  --altura-linha-pequeno: 1.45;
+  /* Nomes antigos que as telas ainda usam, apontando para a escala nova (saem quando V2 e V3 trocarem). */
+  --texto-titulo: var(--texto-h1);
+  --texto-grande: var(--texto-h3);
 
+  /* Espaço: base 8; o número é o múltiplo de 4 (espaco-1 = 4, espaco-18 = 72). */
   --espaco-1: 0.25rem;
   --espaco-2: 0.5rem;
   --espaco-3: 0.75rem;
   --espaco-4: 1rem;
   --espaco-6: 1.5rem;
   --espaco-8: 2rem;
+  --espaco-12: 3rem;
+  --espaco-18: 4.5rem;
 
+  /* Raios: 12 nas folhas, 8 em campos e botões, pílula nos chips. */
+  --raio-folha: 0.75rem;
   --raio: 0.5rem;
-  --largura-maxima: 64rem;
+  --raio-pilula: 62.5rem;
+
+  /* Medidas. */
+  --largura-maxima: 75rem;
+  --largura-reserva: 35rem;
+  --altura-alvo: 2.75rem;
+  --espessura-contorno: 0.09375rem;
+  --espessura-foco: 0.125rem;
+  --margem-pagina: 1rem;
 }
 
-@media (prefers-color-scheme: dark) {
+@media (min-width: 48rem) {
   :root {
-    --cor-fundo: #11161c;
-    --cor-superficie: #1b232c;
-    --cor-texto: #e4e7eb;
-    --cor-texto-suave: #b0b8c1;
-    --cor-primaria: #7cb8f2;
-    --cor-primaria-texto: #0b1a2a;
-    --cor-borda: #3e4c59;
-    --cor-foco: #fbbf24;
-    --cor-erro: #fda29b;
-    --cor-sucesso: #86efac;
-    --cor-primaria-suave: #1c3047;
-    --cor-erro-fundo: #3b1a17;
-    --cor-erro-contraste: #2a0b08;
-    --cor-sucesso-fundo: #12301f;
-    --cor-aviso-fundo: #3a2c0f;
-    --cor-aviso-borda: #b4802a;
-    --sombra-cartao: 0 0.0625rem 0.125rem rgb(0 0 0 / 40%);
+    --margem-pagina: 1.5rem;
   }
+}
+
+@media (min-width: 80rem) {
+  :root {
+    --margem-pagina: 4.5rem;
+  }
+}
+
+/* Tema claro (área do cliente por padrão): areia, tinta e cobalto. */
+:root,
+:root[data-tema='claro'] {
+  color-scheme: light;
+  --cor-fundo: #f4ecdd;
+  --cor-superficie: #fffdf8;
+  --cor-texto: #161a2e;
+  --cor-texto-suave: #4a4f63;
+  --cor-acao: #1e47c8;
+  --cor-primaria: var(--cor-acao);
+  --cor-primaria-texto: #ffffff;
+  --cor-primaria-suave: #e8edfb;
+  --cor-agora: #f0a202;
+  --cor-agora-texto: #161a2e;
+  --cor-sucesso: #2e6b3a;
+  --cor-sucesso-fundo: #e6f2e8;
+  --cor-erro: #b3261e;
+  --cor-erro-fundo: #fceae6;
+  --cor-erro-contraste: #ffffff;
+  --cor-atencao: #8a5a00;
+  --cor-aviso-fundo: #fff1d6;
+  --cor-aviso-borda: #d9a441;
+  --cor-neutro-fundo: #efe6d2;
+  --cor-borda: #e2d6bf;
+  --cor-contorno: #8e8775;
+  /* Faixa tinta do cabeçalho do painel: igual nos dois temas. */
+  --cor-faixa: #0f1320;
+  --cor-faixa-texto: #f4e5c8;
+  --cor-faixa-apoio: #b9b3a6;
+  /* Foco: no claro o açafrão sobre areia dá ~1,8:1, então o anel é duplo (açafrão por fora, tinta por dentro). */
+  /* Indicador de estado (página atual, aba ativa): precisa de 3:1 contra o fundo; açafrão sobre areia dá ~1,8:1. */
+  --cor-indicador: var(--cor-acao);
+  --cor-indicador-faixa: #f0a202;
+  --cor-foco: #f0a202;
+  --cor-foco-interno: #161a2e;
+  --sombra-cartao: 0 0.125rem 0 #e2d6bf, 0 0.5rem 1.5rem rgb(22 26 46 / 8%);
+  --sombra-confirmacao: 0.375rem 0.375rem 0 #f0a202;
+}
+
+/* Tema escuro (painel por padrão): tinta, areia e cobalto-claro. */
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+  --cor-fundo: #0f1320;
+  --cor-superficie: #1a1f30;
+  --cor-texto: #f4e5c8;
+  --cor-texto-suave: #b9b3a6;
+  --cor-acao: #9db7ff;
+  --cor-primaria: var(--cor-acao);
+  --cor-primaria-texto: #0f1320;
+  --cor-primaria-suave: #232c4d;
+  --cor-agora: #f0a202;
+  --cor-agora-texto: #161a2e;
+  --cor-sucesso: #7cc48a;
+  --cor-sucesso-fundo: #17302a;
+  --cor-erro: #ff8a80;
+  --cor-erro-fundo: #3a1d24;
+  --cor-erro-contraste: #0f1320;
+  --cor-atencao: #f0a202;
+  --cor-aviso-fundo: #352a12;
+  --cor-aviso-borda: #b4802a;
+  --cor-neutro-fundo: #252b40;
+  --cor-borda: #2a3045;
+  --cor-contorno: #727c9c;
+  /* Faixa tinta do cabeçalho do painel: igual nos dois temas. */
+  --cor-faixa: #0f1320;
+  --cor-faixa-texto: #f4e5c8;
+  --cor-faixa-apoio: #b9b3a6;
+  /* Foco: açafrão sobre tinta já passa de 3:1; o anel interno some na cor do fundo. */
+  --cor-indicador: #f0a202;
+  --cor-indicador-faixa: #f0a202;
+  --cor-foco: #f0a202;
+  --cor-foco-interno: #0f1320;
+  --sombra-cartao: none;
+  --sombra-confirmacao: 0.375rem 0.375rem 0 #f0a202;
 }
 
 *,
@@ -82,35 +164,39 @@ body {
 h1,
 h2,
 h3 {
-  line-height: 1.25;
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
   margin: 0;
 }
 
-a {
-  color: var(--cor-primaria);
+h1 {
+  line-height: var(--altura-linha-h1);
 }
 
+h2 {
+  line-height: var(--altura-linha-h2);
+}
+
+h3 {
+  line-height: var(--altura-linha-h3);
+}
+
+a {
+  color: var(--cor-acao);
+}
+
+/* Foco visível nos dois temas: anel de açafrão com afastamento e, no claro, um anel interno de tinta. */
 :focus-visible {
-  outline: 0.1875rem solid var(--cor-foco);
-  outline-offset: 0.125rem;
+  outline: var(--espessura-foco) solid var(--cor-foco);
+  outline-offset: var(--espessura-foco);
+  box-shadow: 0 0 0 var(--espessura-foco) var(--cor-foco-interno);
 }
 
 .conteudo {
   width: 100%;
   max-width: var(--largura-maxima);
   margin: 0 auto;
-  padding: var(--espaco-6) var(--espaco-4);
-}
-
-.cabecalho {
-  background: var(--cor-superficie);
-  border-bottom: 0.0625rem solid var(--cor-borda);
-}
-
-.cabecalho__marca {
-  font-size: var(--texto-grande);
-  font-weight: 700;
-  margin: 0;
+  padding: var(--espaco-6) var(--margem-pagina);
 }
 
 .aviso-demo {
@@ -121,14 +207,17 @@ a {
 .aviso-demo p {
   margin: 0 auto;
   font-size: var(--texto-pequeno);
+  line-height: var(--altura-linha-pequeno);
 }
 
 .pular-conteudo {
   position: absolute;
   left: var(--espaco-2);
   top: -4rem;
+  z-index: 1;
   padding: var(--espaco-2) var(--espaco-3);
   background: var(--cor-superficie);
+  color: var(--cor-acao);
   border: 0.0625rem solid var(--cor-borda);
   border-radius: var(--raio);
 }
