@@ -1,8 +1,11 @@
 'use client'
 
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { formatarDataExtenso, formatarHora, localParaUtc } from '@/lib/tempo'
 import { chamarApi } from './api-cliente'
+import { EstadoVazio } from './base/EstadoVazio'
+import { Icone } from './base/Icones'
+import { diaSeguinte } from './dia-seguinte'
 import styles from './seletor-horario.module.css'
 import ui from './ui.module.css'
 
@@ -34,6 +37,7 @@ type Resultado = { chave: string; ok: true; horarios: string[] } | { chave: stri
 
 export function SeletorHorario({ profissionalId, servicoId, hoje, data, onData, valor, onEscolher, versao = 0 }: Readonly<Props>) {
   const id = useId()
+  const campoData = useRef<HTMLInputElement>(null)
   const [tentativa, setTentativa] = useState(0)
   const [resultado, setResultado] = useState<Resultado | null>(null)
 
@@ -54,12 +58,21 @@ export function SeletorHorario({ profissionalId, servicoId, hoje, data, onData, 
 
   const dataValida = /^\d{4}-\d{2}-\d{2}$/.test(data)
   const extenso = dataValida ? dataPorExtenso(data) : ''
+  const proximoDia = dataValida ? diaSeguinte(data) : null
+
+  function verDiaSeguinte() {
+    if (!proximoDia) return
+    onData(proximoDia)
+    onEscolher(null)
+    campoData.current?.focus() // o botão some quando a grade nova chega: o foco fica no campo de data
+  }
 
   return (
     <div>
       <div className={ui.campo}>
         <label htmlFor={`${id}-data`}>Data</label>
         <input
+          ref={campoData}
           id={`${id}-data`}
           type="date"
           value={data}
@@ -79,20 +92,30 @@ export function SeletorHorario({ profissionalId, servicoId, hoje, data, onData, 
         {!dataValida ? (
           <p className={ui.vazio}>Escolha uma data para ver os horários.</p>
         ) : carregando ? (
-          <p role="status" className={ui.vazio}>
-            Carregando horários…
-          </p>
+          <div role="status">
+            <EstadoVazio frase="Carregando horários…" />
+          </div>
         ) : !resultado?.ok ? (
-          <div className={ui.alerta} role="alert">
-            <p>{resultado?.mensagem}</p>
+          <div className={`${ui.alerta} ${styles.alerta}`} role="alert">
+            <p className={styles.alerta__texto}>
+              <Icone nome="alerta" />
+              {resultado?.mensagem}
+            </p>
             <button type="button" className={`${ui.botao} ${ui['botao--secundario']}`} onClick={() => setTentativa((t) => t + 1)}>
               Tentar de novo
             </button>
           </div>
         ) : resultado.horarios.length === 0 ? (
-          <p role="status" className={ui.vazio} data-testid="sem-horarios">
-            Nenhum horário livre neste dia. Tente outra data.
-          </p>
+          <div className={styles.dia_vazio}>
+            <div role="status" data-testid="sem-horarios">
+              <EstadoVazio frase="Nenhum horário livre neste dia. Tente outra data." />
+            </div>
+            {proximoDia ? (
+              <button type="button" className={`${ui.botao} ${ui['botao--secundario']}`} onClick={verDiaSeguinte}>
+                Ver o dia seguinte
+              </button>
+            ) : null}
+          </div>
         ) : (
           <ul className={styles.grade} data-testid="grade-horarios">
             {resultado.horarios.map((iso) => (

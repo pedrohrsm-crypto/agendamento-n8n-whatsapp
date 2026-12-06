@@ -1,5 +1,5 @@
 .titulo {
-  font-size: var(--texto-titulo);
+  font-size: var(--texto-h1);
 }
 
 .apoio {
@@ -7,24 +7,34 @@
   margin: var(--espaco-2) 0 var(--espaco-6);
 }
 
+/* Atalhos da demonstração: uma faixa curta com ícone, sem competir com os cartões. */
+.atalhos {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-6);
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 0.0625rem solid var(--cor-aviso-borda);
+  border-radius: var(--raio);
+  background: var(--cor-aviso-fundo);
+  font-size: var(--texto-pequeno);
+  line-height: var(--altura-linha-pequeno);
+}
+
 .lista {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--espaco-4);
+  gap: var(--espaco-6);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
 }
 
+/* Cada profissional é uma folha de agenda (a base vem de ui.folha). */
 .cartao {
   display: flex;
   flex-direction: column;
-  gap: var(--espaco-3);
-  background: var(--cor-superficie);
-  border: 0.0625rem solid var(--cor-borda);
-  border-radius: var(--raio);
-  box-shadow: var(--sombra-cartao);
-  padding: var(--espaco-4);
+  gap: var(--espaco-4);
 }
 
 .topo {
@@ -33,48 +43,59 @@
   gap: var(--espaco-3);
 }
 
+/* Avatar por iniciais: sem foto, sem pessoa real. */
 .avatar {
   flex: none;
   display: inline-grid;
   place-items: center;
   width: 3rem;
   height: 3rem;
-  border-radius: 50%;
+  border-radius: var(--raio-pilula);
   background: var(--cor-primaria-suave);
   color: var(--cor-primaria);
-  border: 0.0625rem solid var(--cor-primaria);
+  border: var(--espessura-contorno) solid var(--cor-primaria);
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-h3);
   font-weight: 700;
-}
-
-.agendar {
-  margin-top: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.75rem;
-  padding: var(--espaco-2) var(--espaco-4);
-  border-radius: var(--raio);
-  background: var(--cor-primaria);
-  color: var(--cor-primaria-texto);
-  font-weight: 600;
-  text-decoration: none;
+  line-height: 1;
 }
 
 .nome {
-  font-size: var(--texto-grande);
+  font-size: var(--texto-h3);
 }
 
 .especialidade {
   color: var(--cor-texto-suave);
+  font-size: var(--texto-pequeno);
+  line-height: var(--altura-linha-pequeno);
   margin: 0;
 }
 
 .servicos {
+  list-style: none;
   margin: 0;
-  padding-left: var(--espaco-4);
+  padding: 0;
+  border-top: 0.0625rem solid var(--cor-borda);
 }
 
+.servico {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: var(--espaco-2) 0;
+  border-bottom: 0.0625rem dashed var(--cor-borda);
+}
+
+/* Duração em mono, como todo número de agenda. */
 .duracao {
+  flex: none;
   color: var(--cor-texto-suave);
+  font-family: var(--fonte-mono);
   font-size: var(--texto-pequeno);
+  font-weight: 500;
+}
+
+.agendar {
+  margin-top: auto;
 }

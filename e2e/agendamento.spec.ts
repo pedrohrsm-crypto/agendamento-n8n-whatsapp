@@ -105,7 +105,7 @@ test('reservar, ver o horário sumir da grade, reagendar e cancelar', async ({ p
   // Página da reserva.
   await page.goto(caminho)
   await expect(page.getByRole('heading', { level: 1, name: 'Minha reserva' })).toBeVisible()
-  await expect(page.getByTestId('reserva-situacao')).toHaveText('Confirmada')
+  await expect(page.getByTestId('reserva-situacao')).toHaveText('Agendado')
   await expect(page.getByTestId('reserva-hora')).toContainText(hora)
   await semRolagemHorizontal(page)
 
@@ -134,11 +134,11 @@ test('reservar, ver o horário sumir da grade, reagendar e cancelar', async ({ p
   await page.getByRole('button', { name: 'Cancelar reserva' }).click()
   await expect(page.getByRole('heading', { name: 'Cancelar esta reserva?' })).toBeVisible()
   await page.getByRole('button', { name: 'Manter reserva' }).click()
-  await expect(page.getByTestId('reserva-situacao')).toHaveText('Confirmada')
+  await expect(page.getByTestId('reserva-situacao')).toHaveText('Agendado')
   await page.getByRole('button', { name: 'Cancelar reserva' }).click()
   await page.getByRole('button', { name: 'Sim, cancelar reserva' }).click()
   await expect(page.getByTestId('reserva-cancelada')).toBeVisible()
-  await expect(page.getByTestId('reserva-situacao')).toHaveText('Cancelada')
+  await expect(page.getByTestId('reserva-situacao')).toHaveText('Cancelado')
   await expect(page.getByRole('button', { name: 'Reagendar' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Agendar outro horário' })).toBeVisible()
 })

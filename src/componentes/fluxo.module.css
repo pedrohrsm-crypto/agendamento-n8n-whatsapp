@@ -1,11 +1,35 @@
+.fluxo {
+  min-width: 0;
+}
+
 .quem {
-  margin: 0 0 var(--espaco-4);
+  margin: 0 0 var(--espaco-3);
   color: var(--cor-texto-suave);
+}
+
+/* Texto só para leitor de tela. */
+.so_leitor {
+  position: absolute;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Indicador de 3 passos: fica no topo enquanto a pessoa rola. */
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 0 var(--espaco-4);
+  padding: var(--espaco-2) 0;
+  background: var(--cor-fundo);
 }
 
 .passos {
   list-style: none;
-  margin: 0 0 var(--espaco-4);
+  margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -14,53 +38,77 @@
 
 .passo {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  gap: var(--espaco-2);
+  gap: var(--espaco-1);
   min-width: 0;
   padding-top: var(--espaco-2);
   border-top: 0.25rem solid var(--cor-borda);
   color: var(--cor-texto-suave);
   font-size: var(--texto-pequeno);
+  line-height: var(--altura-linha-pequeno);
+}
+
+@media (min-width: 30rem) {
+  .passo {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--espaco-2);
+  }
 }
 
 .passo[aria-current='step'] {
-  border-top-color: var(--cor-primaria);
+  border-top-color: var(--cor-indicador);
   color: var(--cor-texto);
-  font-weight: 700;
+  font-weight: 600;
 }
 
+/* Passo feito: ✓ em cobalto (a cor de ação do tema). */
 .passo[data-feito='true'] {
-  border-top-color: var(--cor-sucesso);
+  border-top-color: var(--cor-acao);
+  color: var(--cor-texto);
 }
 
-.passo__numero {
+.numero {
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 50%;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--raio-pilula);
   border: 0.0625rem solid currentColor;
-  font-size: var(--texto-pequeno);
+  font-family: var(--fonte-mono);
+  font-weight: 500;
 }
 
-.passo[aria-current='step'] .passo__numero {
-  background: var(--cor-primaria);
-  border-color: var(--cor-primaria);
-  color: var(--cor-primaria-texto);
+.passo[data-feito='true'] .numero {
+  color: var(--cor-acao);
 }
 
-.passo__rotulo {
+/* Passo atual: número em chip açafrão com texto tinta. */
+.numero--atual {
+  background: var(--cor-agora);
+  border-color: var(--cor-agora);
+  color: var(--cor-agora-texto);
+}
+
+.rotulo {
   min-width: 0;
 }
 
 .titulo_passo {
-  font-size: var(--texto-grande);
+  font-size: var(--texto-h2);
+  line-height: var(--altura-linha-h2);
   margin-bottom: var(--espaco-4);
 }
 
 .titulo_passo:focus-visible {
   outline-offset: 0.25rem;
+}
+
+/* Foco por teclado não pode ficar escondido atrás do indicador fixo. */
+.fluxo :is(h2, input, button, a) {
+  scroll-margin-top: var(--espaco-18);
 }
 
 .servicos {
@@ -76,10 +124,9 @@
   min-height: 3.5rem;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--espaco-3);
   padding: var(--espaco-3) var(--espaco-4);
-  border: 0.0625rem solid var(--cor-borda);
+  border: var(--espessura-contorno) solid var(--cor-contorno);
   border-radius: var(--raio);
   background: var(--cor-superficie);
   color: var(--cor-texto);
@@ -95,17 +142,24 @@
 .servico[aria-pressed='true'] {
   background: var(--cor-primaria-suave);
   border-color: var(--cor-primaria);
-  box-shadow: inset 0 0 0 0.0625rem var(--cor-primaria);
 }
 
 .servico__nome {
+  flex: 1;
+  min-width: 0;
   font-weight: 600;
 }
 
 .servico__duracao {
   flex: none;
   color: var(--cor-texto-suave);
+  font-family: var(--fonte-mono);
   font-size: var(--texto-pequeno);
+  font-weight: 500;
+}
+
+.servico__marca {
+  color: var(--cor-primaria);
 }
 
 .resumo {
@@ -115,10 +169,39 @@
   border-radius: var(--raio);
 }
 
+.erro_campo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-1);
+}
+
+/* Confirmação: o horário escolhido em display mono, no cartão com a sombra açafrão. */
+.confirmado {
+  display: grid;
+  gap: var(--espaco-1);
+  margin: 0 0 var(--espaco-4);
+}
+
+.display {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-display);
+  font-weight: 500;
+  line-height: var(--altura-linha-display);
+}
+
+.confirmado__data {
+  font-weight: 600;
+}
+
+.confirmado__servico {
+  color: var(--cor-texto-suave);
+}
+
 .link_reserva {
   margin: 0;
   padding: var(--espaco-3);
-  border: 0.0625rem dashed var(--cor-borda);
+  border: 0.0625rem dashed var(--cor-contorno);
   border-radius: var(--raio);
+  font-family: var(--fonte-mono);
   font-size: var(--texto-pequeno);
 }
