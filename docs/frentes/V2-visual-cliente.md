@@ -18,6 +18,7 @@ Redesenhar as telas do cliente (início, agendamento em 3 passos e minha reserva
 - [ ] Minha reserva: confirmada, reagendar, cancelar (alertdialog), cancelada e não encontrada no estilo do guia.
 - [ ] Capturas claro/escuro × 360/1280 de cada tela e estado principal no PR.
 
+- [ ] **Guarda de uso do indicador** (achado da revisão do #31): teste estático que reprova seletor `[aria-current]` ou aba ativa nos `.module.css` que não use `var(--cor-indicador)` (visto falhar com `var(--cor-agora)` plantado).
 ## Do guia (preenchido pelo PM em 2026-12-06)
 Leia [`guia-visual.md`](guia-visual.md) inteiro, inclusive as **Adaptações do PM** (A1–A13), que prevalecem sobre o guia.
 - Início: cartões-folha de profissional (avatar por iniciais), serviços com duração em mono.
@@ -37,5 +38,5 @@ Leia [`guia-visual.md`](guia-visual.md) inteiro, inclusive as **Adaptações do 
 - Antes de tirar o PR do rascunho: `/code-review high <número do PR>`, linha `Revisão local: N achados · N corrigidos · N justificados` no PR.
 
 ## Entrega
-PR para a `main` no template do projeto, com portões medidos e capturas (claro/escuro × 360/1280).
+PR para a `main` no template do projeto, com portões medidos e capturas (claro/escuro × 360/1280) num commit da branch auxiliar `front/<nome>-capturas`, com um link por imagem no corpo do PR (nunca na branch da frente nem em `docs/img/`).
 Acompanhe o próprio PR até o CI verde. Nunca faça merge. Fim com `=== FIM DE TRABALHO ===`.
