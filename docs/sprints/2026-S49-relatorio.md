@@ -21,10 +21,10 @@ MVP no prazo (marco 2026-12-17): escopo essencial de ponta a ponta integrado, CI
 |---|---|---|
 | Frentes integradas | 8 (F1–F7 e F7-correção) | PRs #11, #14–#17, #19, #21, #22 |
 | WIP execução | 1 (reduzido de 2 por ordem do Maestro, cota da conta) | board |
-| Ciclo de PR (abertura → merge), sem o #11 | p50 22 min · máx. 44 min (7 PRs) | #14 7 min, #15 16, #16 12, #17 25, #19 25, #21 22, #22 44 (duas rodadas de acabamento) |
+| Ciclo de PR (abertura → merge), sem o #11 | p50 22 min · máx. 45 min (7 PRs) | #14 7 min, #15 16, #16 12, #17 25, #19 25, #21 22, #22 45 (duas rodadas de acabamento); minutos arredondados |
 | Ciclo do #11 | 46 h 46 min | bloqueado pelo conflito de regra das linhas de atribuição (03-Dez 21:08 → 05-Dez 19:54) |
-| Revisões do pm-revisor | 12 | 7 PRs + 4 segundas rodadas + #22 |
-| Taxa de devolução | 4/12 | #11 (atribuição), #17 (dado pessoal no painel), #19 (nome de modelo no PR), #21 (teste sujava `tsconfig.json`) |
+| Revisões do pm-revisor | 15 | #11 ×2, #14, #15, #16, #17 ×2, #19 ×2, #21 ×2, #22 ×3, #23 ×2 (registro do PM) |
+| Taxa de devolução | 6/15 | #11 (atribuição), #17 (dado pessoal no painel), #19 (nome de modelo no PR), #21 (teste sujava `tsconfig.json`), #23 ×2 (afirmação sem medida no registro do PM) |
 | Testes | 193 (Vitest) + 34 execuções de e2e | `npm test`, `playwright test --list` |
 | Consumo da cota | sessão do PM US$ 33,43 até 2026-12-06 00:55; frentes US$ 0,82–2,65 cada (get_session) | `get_session` |
 
@@ -46,13 +46,14 @@ MVP no prazo (marco 2026-12-17): escopo essencial de ponta a ponta integrado, CI
 | #7 | e2e instável no CI | não se materializou (nenhum vermelho intermitente) |
 | #8 | contrato app ↔ n8n divergindo | mitigado: contrato escrito antes, teste dos fluxos, revisor conferiu os dois lados |
 | #9 | cota em `allowed_warning` | materializou em 05-Dez 22:30; F6 segurada até o reset (D5), sem perda |
-| — | `docker compose up` real nunca rodado (sem daemon nas sessões) | aceito; declarado no README |
+| — | `docker compose up` real nunca rodado (sem daemon nas sessões) | aceito; declarado nos PRs #15, #16 e #22; o README ainda não registra (melhoria 3) |
 
 ## 6. Melhorias propostas
 | # | Melhoria | Por quê (prova) |
 |---|---|---|
 | 1 | Rodar `docker compose up` real numa máquina com Docker e registrar o log | nenhuma sessão tinha daemon (#15, #16) |
 | 2 | Teste contra a URL do deploy (fumaça pós-deploy) no CI | o 500 da Vercel só apareceu depois do deploy (#20) |
+| 3 | README dizer que o `docker compose up` foi validado por configuração e teste dos fluxos, sem execução real registrada | README.md:118-126 afirma "4 fluxos importados e 3 ativados" sem medida |
 
 ## 7. Plano da próxima semana
 Fechar o MVP: integrar este registro, conferir CI verde na `main`, aviso "MVP PRONTO" ao Maestro. Nada novo depois disso sem ordem.
@@ -78,4 +79,4 @@ Transcritas das mensagens do Maestro (03 a 05-Dez), sem reescrever:
 - Validação do Mermaid do README por parser (instalação negada pelo classificador).
 
 ## Para o framework
-- Checar o checklist do board contra a seção "Não medido" antes de publicar: a 1ª versão deste registro marcou `docker compose up` como cumprido (devolvido pelo pm-revisor no PR #23).
+- Checar o checklist do board contra a seção "Não medido" antes de publicar: a 1ª versão do board (`2026-S49.md:33`) marcou `docker compose up` como cumprido, e a 2ª citou o README como fonte sem abri-lo (PR #23 devolvido duas vezes).
