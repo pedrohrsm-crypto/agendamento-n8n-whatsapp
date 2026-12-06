@@ -1,0 +1,6 @@
+/* Coluna única da reserva do cliente: até 35 rem, centralizada também no desktop. */
+.coluna {
+  width: 100%;
+  max-width: var(--largura-reserva);
+  margin: 0 auto;
+}

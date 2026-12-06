@@ -3,7 +3,9 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { formatarDataExtenso, formatarHora } from '@/lib/tempo'
+import { Icone } from './base/Icones'
 import { MENSAGEM_HORARIO_OCUPADO, postarJson, type ErroApi } from './api-cliente'
+import comuns from './cliente.module.css'
 import styles from './fluxo.module.css'
 import { SeletorHorario } from './SeletorHorario'
 import ui from './ui.module.css'
@@ -91,25 +93,34 @@ export function FluxoAgendamento({ profissionalId, profissionalNome, especialida
   }
 
   return (
-    <div>
+    <div className={styles.fluxo} data-testid="fluxo-agendamento">
       <p className={styles.quem}>
         <strong>{profissionalNome}</strong> · {especialidade}
       </p>
 
       {passo !== 'sucesso' ? (
-        <ol className={styles.passos} aria-label="Passos do agendamento">
-          {PASSOS.map((p, i) => (
-            <li key={p.id} className={styles.passo} aria-current={p.id === passo ? 'step' : undefined} data-feito={i < indice}>
-              <span className={styles.passo__numero} aria-hidden="true">
-                {i + 1}
-              </span>
-              <span className={styles.passo__rotulo}>{p.rotulo}</span>
-            </li>
-          ))}
-        </ol>
+        <div className={styles.barra}>
+          <ol className={styles.passos} aria-label="Passos do agendamento">
+            {PASSOS.map((p, i) => {
+              const atual = p.id === passo
+              const feito = i < indice
+              return (
+                <li key={p.id} className={styles.passo} aria-current={atual ? 'step' : undefined} data-feito={feito}>
+                  <span className={`${styles.numero} ${atual ? styles['numero--atual'] : ''}`} aria-hidden="true">
+                    {feito ? <Icone nome="check" /> : i + 1}
+                  </span>
+                  <span className={styles.rotulo}>
+                    {p.rotulo}
+                    {feito ? <span className={styles.so_leitor}> (concluído)</span> : null}
+                  </span>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
       ) : null}
 
-      <section className={ui.cartao} aria-labelledby="titulo-passo">
+      <section className={`${ui.folha} ${passo === 'sucesso' ? ui['folha--confirmacao'] : ''}`} aria-labelledby="titulo-passo">
         <h2 id="titulo-passo" ref={titulo} tabIndex={-1} className={styles.titulo_passo}>
           {TITULOS[passo]}
         </h2>
@@ -130,6 +141,7 @@ export function FluxoAgendamento({ profissionalId, profissionalNome, especialida
                   >
                     <span className={styles.servico__nome}>{s.nome}</span>
                     <span className={styles.servico__duracao}>{s.duracaoMin} min</span>
+                    {servicoId === s.id ? <Icone nome="check" className={styles.servico__marca} /> : null}
                   </button>
                 </li>
               ))}
@@ -145,10 +157,11 @@ export function FluxoAgendamento({ profissionalId, profissionalNome, especialida
         {passo === 'horario' && servico ? (
           <>
             <p className={ui.dica}>
-              {servico.nome} · {servico.duracaoMin} min · horários no fuso de São Paulo
+              {servico.nome} · <span className={comuns.mono}>{servico.duracaoMin} min</span> · horários no fuso de São Paulo
             </p>
             {erro ? (
-              <p className={ui.alerta} role="alert">
+              <p className={`${ui.alerta} ${comuns.com_icone}`} role="alert">
+                <Icone nome="alerta" />
                 {erro.mensagem}
               </p>
             ) : null}
@@ -182,14 +195,16 @@ export function FluxoAgendamento({ profissionalId, profissionalNome, especialida
               {servico.nome} com {profissionalNome}
               <br />
               <strong>
-                {formatarDataExtenso(inicio)}, às {formatarHora(inicio)}
+                {formatarDataExtenso(inicio)}, às <span className={comuns.mono}>{formatarHora(inicio)}</span>
               </strong>
             </p>
-            <p className={ui.aviso} role="note">
+            <p className={`${ui.aviso} ${comuns.com_icone}`} role="note">
+              <Icone nome="alerta" />
               Demonstração: não use dados reais. Nenhuma mensagem é enviada de verdade.
             </p>
             {erro ? (
-              <p className={ui.alerta} role="alert">
+              <p className={`${ui.alerta} ${comuns.com_icone}`} role="alert">
+                <Icone nome="alerta" />
                 {erro.mensagem}
               </p>
             ) : null}
@@ -207,7 +222,8 @@ export function FluxoAgendamento({ profissionalId, profissionalNome, especialida
                 aria-describedby={erro?.erros?.clienteNome ? 'erro-nome' : undefined}
               />
               {erro?.erros?.clienteNome ? (
-                <p id="erro-nome" className={ui.erro}>
+                <p id="erro-nome" className={`${ui.erro} ${styles.erro_campo}`}>
+                  <Icone nome="alerta" />
                   {erro.erros.clienteNome}
                 </p>
               ) : null}
@@ -231,7 +247,8 @@ export function FluxoAgendamento({ profissionalId, profissionalNome, especialida
                 Formato internacional, por exemplo +55 11 90000-0001 (número fictício).
               </p>
               {erro?.erros?.clienteTelefone ? (
-                <p id="erro-telefone" className={ui.erro}>
+                <p id="erro-telefone" className={`${ui.erro} ${styles.erro_campo}`}>
+                  <Icone nome="alerta" />
                   {erro.erros.clienteTelefone}
                 </p>
               ) : null}
@@ -249,8 +266,14 @@ export function FluxoAgendamento({ profissionalId, profissionalNome, especialida
 
         {passo === 'sucesso' && token && servico && inicio ? (
           <div>
-            <p className={ui.sucesso} role="status">
-              Tudo certo! {servico.nome} com {profissionalNome} em {formatarDataExtenso(inicio)}, às {formatarHora(inicio)}.
+            <p className={styles.confirmado} role="status">
+              <span className={styles.display} data-testid="hora-confirmada">
+                {formatarHora(inicio)}
+              </span>
+              <span className={styles.confirmado__data}>{formatarDataExtenso(inicio)}</span>
+              <span className={styles.confirmado__servico}>
+                {servico.nome} com {profissionalNome}
+              </span>
             </p>
             <p>Guarde o link da sua reserva. É por ele que você vê, reagenda ou cancela:</p>
             <p className={styles.link_reserva}>

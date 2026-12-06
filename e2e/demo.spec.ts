@@ -51,14 +51,14 @@ test('horários livres aparecem e a tentativa de reservar mostra o aviso amigáv
 test('a reserva de exemplo abre, e cancelar mostra o aviso em vez de quebrar', async ({ page }) => {
   await page.goto(`/reserva/${TOKEN_DEMO}`)
   await expect(page.getByRole('heading', { level: 1, name: 'Minha reserva' })).toBeVisible()
-  await expect(page.getByTestId('reserva-situacao')).toHaveText('Confirmada')
+  await expect(page.getByTestId('reserva-situacao')).toHaveText('Agendado')
   await expect(page.getByText('Corte feminino com Ana Ribeiro')).toBeVisible()
   await semRolagemHorizontal(page)
 
   await page.getByRole('button', { name: 'Cancelar reserva' }).click()
   await page.getByRole('button', { name: 'Sim, cancelar reserva' }).click()
   await expect(alerta(page)).toHaveText(AVISO)
-  await expect(page.getByTestId('reserva-situacao')).toHaveText('Confirmada')
+  await expect(page.getByTestId('reserva-situacao')).toHaveText('Agendado')
 })
 
 test('o painel traz agendamentos, mensagens com uma falha, um evento pendente e a falha de exemplo', async ({ page }) => {

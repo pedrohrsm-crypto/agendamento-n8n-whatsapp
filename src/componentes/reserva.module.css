@@ -1,5 +1,6 @@
 .titulo {
-  font-size: var(--texto-grande);
+  font-size: var(--texto-h2);
+  line-height: var(--altura-linha-h2);
   margin-bottom: var(--espaco-4);
 }
 
@@ -17,6 +18,7 @@
 .detalhes dt {
   color: var(--cor-texto-suave);
   font-size: var(--texto-pequeno);
+  line-height: var(--altura-linha-pequeno);
 }
 
 .detalhes dd {
@@ -24,28 +26,36 @@
   font-weight: 600;
 }
 
-@media (min-width: 40rem) {
-  .detalhes {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.detalhes dd.hora {
+  font-weight: 500;
 }
 
-.etiqueta {
-  display: inline-block;
-  padding: 0 var(--espaco-3);
-  border-radius: 62.4375rem;
-  font-size: var(--texto-pequeno);
-  border: 0.0625rem solid currentColor;
+/* Linha do tempo: só marcos que existem nos dados da reserva (nada de etapa inventada). */
+.tempo {
+  list-style: none;
+  margin: var(--espaco-6) 0 0;
+  padding: 0 0 0 var(--espaco-3);
+  border-left: var(--espessura-contorno) solid var(--cor-borda);
+  display: grid;
+  gap: var(--espaco-3);
 }
 
-.etiqueta--confirmada {
-  background: var(--cor-sucesso-fundo);
+.tempo__marco {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.tempo__marco[data-estado='feito'] svg {
   color: var(--cor-sucesso);
 }
 
-.etiqueta--cancelada {
-  background: var(--cor-erro-fundo);
+.tempo__marco[data-estado='cancelado'] svg {
   color: var(--cor-erro);
+}
+
+.tempo__marco[data-estado='marcado'] svg {
+  color: var(--cor-texto-suave);
 }
 
 .painel {
@@ -55,6 +65,29 @@
 }
 
 .painel h3 {
-  font-size: var(--texto-base);
+  font-size: var(--texto-h3);
+  line-height: var(--altura-linha-h3);
   margin-bottom: var(--espaco-3);
+}
+
+/* Cancelar: o painel de confirmação leva a cor de erro, para ficar claro que o gesto é destrutivo. */
+.painel--perigo {
+  padding: var(--espaco-4);
+  border: var(--espessura-contorno) solid var(--cor-erro);
+  border-radius: var(--raio);
+}
+
+.titulo_perigo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  color: var(--cor-erro);
+}
+
+/* Botão destrutivo vazado: contorno e texto na cor de erro. `button.` sobe a especificidade acima de ui.botao,
+   para a ordem dos arquivos no pacote não decidir qual pintura vale. */
+button.cancelar {
+  background: transparent;
+  border-color: var(--cor-erro);
+  color: var(--cor-erro);
 }
