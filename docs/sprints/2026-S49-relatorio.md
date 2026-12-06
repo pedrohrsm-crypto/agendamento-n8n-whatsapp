@@ -14,12 +14,12 @@ Nenhuma. As três decisões da sprint foram tomadas e registradas:
 | 3 | Regra de permissão do projeto para commit, push e PR | PR #12 (integrado pelo Pedro) | Pedro, 04-Dez |
 
 ## 2. Em uma frase
-MVP no prazo (marco 2026-12-17): escopo essencial de ponta a ponta integrado, CI verde, demo pública das telas no ar; falta só integrar o README (F6, PR #22) e o registro da sprint.
+MVP no prazo (marco 2026-12-17): escopo essencial de ponta a ponta integrado, CI verde, demo pública das telas no ar; README integrado (#22); falta só este registro da sprint.
 
 ## 3. Fluxo da sprint (medido em 2026-12-06 com `gh api .../pulls/<n>`)
 | Indicador | Valor | Fonte |
 |---|---|---|
-| Frentes integradas | 7 (F1, F2, F3, F4, F5, F7, F7-correção); F6 em acabamento | PRs #11, #14–#17, #19, #21 |
+| Frentes integradas | 7 (F1, F2, F3, F4, F5, F7, F7-correção); F6 integrada (#22, 9c82ca5) | PRs #11, #14–#17, #19, #21 |
 | WIP execução | 1 (reduzido de 2 por ordem do Maestro, cota da conta) | board |
 | Ciclo de PR (abertura → merge), sem o #11 | p50 22 min · máx. 25 min | #14 7 min, #15 16, #16 12, #17 25, #19 25, #21 22 |
 | Ciclo do #11 | ~46 h | bloqueado pelo conflito de regra das linhas de atribuição (03-Dez 21:08 → 05-Dez 19:54) |
