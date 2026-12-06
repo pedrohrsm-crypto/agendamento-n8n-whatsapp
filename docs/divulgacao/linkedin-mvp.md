@@ -10,7 +10,7 @@
 - [x] Projeto pessoal: não precisa de autorização de cliente.
 - [x] Repositório público: o texto pode citar o link do código.
 - [x] Sem exagero: o texto diz "MVP" e "demonstração somente leitura"; WhatsApp e Google Agenda aparecem como simulados. O que não foi medido não entra.
-- [x] Corpo com 1283 caracteres (limite de 1.300); o gancho vem antes do corte de "ver mais" (cerca de 210).
+- [x] Corpo em português com 1283 caracteres (limite de 1.300; o limite vale para o texto em português, que é o que será publicado; a versão em inglês é opcional e fica fora da conta); o gancho vem antes do corte de "ver mais" (cerca de 210).
 
 ## Texto (português)
 Estúdio que agenda por mensagem perde horário: ninguém confirma, ninguém lembra, e a falta vira prejuízo.

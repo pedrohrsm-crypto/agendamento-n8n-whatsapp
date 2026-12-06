@@ -62,7 +62,7 @@ async function legenda(page: Page, texto: string): Promise<void> {
     const el = document.createElement('div')
     el.id = 'legenda-gif'
     el.textContent = t
-    el.setAttribute('style', 'position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 16px;font:600 18px system-ui,sans-serif;background:#1b2a41;color:#fff;text-align:center')
+    el.setAttribute('style', 'position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 16px;font:600 26px system-ui,sans-serif;background:#1b2a41;color:#fff;text-align:center')
     document.body.appendChild(el)
   }, texto)
 }
@@ -72,6 +72,8 @@ async function quadro(page: Page, texto: string): Promise<void> {
   await legenda(page, texto)
   numeroQuadro += 1
   await page.screenshot({ path: join(QUADROS, `q${String(numeroQuadro).padStart(2, '0')}.png`) })
+  // A legenda é só do GIF: os prints seguintes não podem sair com ela cobrindo a tela.
+  await page.evaluate(() => document.getElementById('legenda-gif')?.remove())
 }
 
 /** Reduz o PNG para 8 bits com paleta (ffmpeg), sem mudar o tamanho da imagem. */
@@ -131,7 +133,7 @@ async function main(): Promise<void> {
     }
 
     // ---------- Fluxo completo (prints 03 a 06 em 1280 px e quadros do GIF) ----------
-    const contexto = await navegador.newContext({ viewport: { width: 1000, height: 620 }, ...CONTEXTO_BR })
+    const contexto = await navegador.newContext({ viewport: { width: 1280, height: 800 }, ...CONTEXTO_BR })
     const page = await contexto.newPage()
     const request = contexto.request
 

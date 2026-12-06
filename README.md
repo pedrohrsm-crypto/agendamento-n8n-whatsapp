@@ -133,7 +133,7 @@ Detalhes da demonstração pública: [`docs/DEMO.md`](docs/DEMO.md).
 
 | Camada | Comando | Medido em 2026-12-06 (Node 22.23.5) |
 |---|---|---|
-| Unitários e de integração (Vitest) | `npm test` | 193 testes em 18 arquivos, 7,8 s |
+| Unitários e de integração (Vitest) | `npm test` | 193 testes em 18 arquivos, 6,9 a 11,1 s em três rodadas |
 | Ponta a ponta (Playwright, Chromium) | `npm run e2e` | 34 execuções (cada cenário roda em 360 px e em 1280 px) |
 | Tipos e lint | `npm run typecheck` · `npm run lint` | `lint` com saída vazia (`--max-warnings=0`) |
 
