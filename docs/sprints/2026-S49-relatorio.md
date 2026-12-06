@@ -19,10 +19,10 @@ MVP no prazo (marco 2026-12-17): escopo essencial de ponta a ponta integrado, CI
 ## 3. Fluxo da sprint (medido em 2026-12-06 com `gh api .../pulls/<n>`)
 | Indicador | Valor | Fonte |
 |---|---|---|
-| Frentes integradas | 7 (F1, F2, F3, F4, F5, F7, F7-correção); F6 integrada (#22, 9c82ca5) | PRs #11, #14–#17, #19, #21 |
+| Frentes integradas | 8 (F1–F7 e F7-correção) | PRs #11, #14–#17, #19, #21, #22 |
 | WIP execução | 1 (reduzido de 2 por ordem do Maestro, cota da conta) | board |
-| Ciclo de PR (abertura → merge), sem o #11 | p50 22 min · máx. 25 min | #14 7 min, #15 16, #16 12, #17 25, #19 25, #21 22 |
-| Ciclo do #11 | ~46 h | bloqueado pelo conflito de regra das linhas de atribuição (03-Dez 21:08 → 05-Dez 19:54) |
+| Ciclo de PR (abertura → merge), sem o #11 | p50 22 min · máx. 44 min (7 PRs) | #14 7 min, #15 16, #16 12, #17 25, #19 25, #21 22, #22 44 (duas rodadas de acabamento) |
+| Ciclo do #11 | 46 h 46 min | bloqueado pelo conflito de regra das linhas de atribuição (03-Dez 21:08 → 05-Dez 19:54) |
 | Revisões do pm-revisor | 12 | 7 PRs + 4 segundas rodadas + #22 |
 | Taxa de devolução | 4/12 | #11 (atribuição), #17 (dado pessoal no painel), #19 (nome de modelo no PR), #21 (teste sujava `tsconfig.json`) |
 | Testes | 193 (Vitest) + 34 execuções de e2e | `npm test`, `playwright test --list` |
@@ -55,13 +55,13 @@ MVP no prazo (marco 2026-12-17): escopo essencial de ponta a ponta integrado, CI
 | 2 | Teste contra a URL do deploy (fumaça pós-deploy) no CI | o 500 da Vercel só apareceu depois do deploy (#20) |
 
 ## 7. Plano da próxima semana
-Fechar o MVP: integrar #22 e este registro, conferir CI verde na `main`, aviso "MVP PRONTO" ao Maestro. Nada novo depois disso sem ordem.
+Fechar o MVP: integrar este registro, conferir CI verde na `main`, aviso "MVP PRONTO" ao Maestro. Nada novo depois disso sem ordem.
 
 ## 8. Lições para o framework (funil)
 | # | Lição | Prova | Ocorrências | Destino proposto |
 |---|---|---|---|---|
 | 1 | Regra absoluta "sem identificador de modelo" conflita com o rodapé que o ambiente injeta e com o template de PR que pede `<modelo>` | #11 (devolvido), #19 (devolvido), `.github/pull_request_template.md:8` | 2 · nova | kit (CLAUDE.md e template de PR) |
-| 2 | Tela pública: o critério é "nenhum dado digitado nem token no HTML", não a máscara de um campo | #17, `src/app/painel/page.tsx:87,114` | 1 · nova | 05 (checklist de interface) |
+| 2 | Tela pública: o critério é "nenhum dado digitado nem token no HTML", não a máscara de um campo | #17, `src/app/painel/page.tsx:87,114` @ `bdbacac` | 1 · nova | 05 (checklist de interface) |
 | 3 | `next start` local não prova deploy serverless: arquivos lidos do disco em runtime precisam de guarda no `.nft.json` ou fumaça contra o deploy | #20, `ENOENT /var/task/src/db/migrations` | 1 · 04 cat. 10 | 04 / 05 §deploy |
 | 4 | Portões terminam com `git status --porcelain` vazio | #21, `tsconfig.json` reescrito pelo `next build` | 1 · nova | kit (CLAUDE.md, portões) |
 | 5 | A skill security-review depende de `origin/HEAD` e não acompanha o worktree da revisão | revisões #11, #14, #15, #16, #19 | 5 · nova | `pm-revisor.md` |
@@ -70,7 +70,7 @@ Fechar o MVP: integrar #22 e este registro, conferir CI verde na `main`, aviso "
 Transcritas das mensagens do Maestro (03 a 05-Dez), sem reescrever:
 - "Libere as próximas frentes, no máximo 1 ativa por vez até nova ordem (o limite de 5 h da conta estourou com 7 MVPs em paralelo). No brief de cada frente, peça o aviso "PR PRONTO: <repo>#<n>" à sua sessão." — cumprido.
 - "O app pode ter uma demo só de telas: somente leitura, com seed, sem login real e sem dado pessoal, com WhatsApp e Google Agenda só em modo simulado. O n8n fica só no docker-compose local. Link no README." — cumprido (#19, #21, #22).
-- "No fim, antes do MVP PRONTO, rode o git grep de nomes de modelo fora de CLAUDE.md e .claude/ e limpe o que aparecer." (transcrição resumida: a expressão original lista os nomes) — rodado em 2026-12-06 01:00 UTC na `main` e nos PRs #11–#21: vazio; repetir depois do #22.
+- "No fim, antes do MVP PRONTO, rode o git grep de nomes de modelo fora de CLAUDE.md e .claude/ e limpe o que aparecer." (transcrição resumida: a expressão original lista os nomes) — rodado em 2026-12-06 01:00 UTC (PRs #11–#21) e de novo depois do #22 na `main` `9c82ca5` e neste registro: vazio.
 
 ## Não medido
 - `docker compose up` real e o ciclo completo com o n8n rodando.
@@ -78,4 +78,4 @@ Transcritas das mensagens do Maestro (03 a 05-Dez), sem reescrever:
 - Validação do Mermaid do README por parser (instalação negada pelo classificador).
 
 ## Para o framework
-- Este relatório mostrou que o ciclo de PR cai para minutos quando a frente avisa "PR PRONTO" à sessão do PM: o tempo de espera do #11 (sem o aviso) foi de horas. Prova: seção 3.
+- Checar o checklist do board contra a seção "Não medido" antes de publicar: a 1ª versão deste registro marcou `docker compose up` como cumprido (devolvido pelo pm-revisor no PR #23).
