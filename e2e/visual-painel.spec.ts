@@ -22,7 +22,7 @@ test('o contador "falhas registradas" conta as linhas da tabela de falhas', asyn
   if (linhas === 0) {
     await expect(contador).toHaveText('0')
   } else {
-    await expect(contador).toHaveText(String(linhas))
+    await expect(contador).toHaveText(linhas >= 20 ? '20+' : String(linhas)) // a página lê só as 20 últimas
     await expect(page.getByText(/falhas? registradas?$/).first()).toBeVisible()
   }
 })

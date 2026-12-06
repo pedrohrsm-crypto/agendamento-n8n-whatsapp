@@ -8,6 +8,7 @@ import {
   ultimasMensagens,
   type AgendamentoDoDia,
 } from '@/db/mensagens'
+import type { OrigemFalha } from '@/db/falhas'
 import { listarProfissionaisComServicos } from '@/db/profissionais'
 import { mascararNome, ocultarDadosNoTexto } from '@/lib/privacidade'
 import { mascararTelefone } from '@/lib/telefone'
@@ -33,7 +34,10 @@ const ROTULO_TIPO: Record<string, string> = {
 }
 
 /** Canal da falha como aparece na tela: nenhum nome de plataforma de mensagens (A6); o valor gravado não muda. */
-const ROTULO_ORIGEM: Record<string, string> = { whatsapp: 'Mensageiro', n8n: 'n8n', app: 'Aplicativo' }
+const ROTULO_ORIGEM: Record<OrigemFalha, string> = { whatsapp: 'Mensageiro', n8n: 'n8n', app: 'Aplicativo', agenda: 'Agenda externa' }
+
+/** A página lê as últimas 20 falhas (A10, sem consulta nova): com 20, o contador diz "20+" em vez de afirmar um total que não mediu. */
+const LIMITE_FALHAS = 20
 
 const ABAS: AbaPainel[] = [
   { id: 'agenda', rotulo: 'Agenda' },
@@ -77,7 +81,7 @@ export default async function PaginaPainel({ searchParams }: Readonly<{ searchPa
     texto: ocultarDadosNoTexto(m.texto, buscarParaMensagem(banco, m.agendamentoId)?.clienteNome ?? ''),
   }))
   const pendentes = eventosPendentes(banco, 20)
-  const falhas = ultimasFalhas(banco, 20)
+  const falhas = ultimasFalhas(banco, LIMITE_FALHAS)
 
   const agora = utcParaLocal(new Date())
   const marcarAgora = data === agora.data
@@ -95,7 +99,7 @@ export default async function PaginaPainel({ searchParams }: Readonly<{ searchPa
           <p className={styles.apoio}>Sem login e com dados fictícios. O envio de mensagens aqui é simulado: elas aparecem na caixa abaixo.</p>
         </div>
         <Chip variante={falhas.length > 0 ? 'erro' : 'neutro'} icone="alerta">
-          <span className={styles.numero} data-testid="contador-falhas">{falhas.length}</span> {falhas.length === 1 ? 'falha registrada' : 'falhas registradas'}
+          <span className={styles.numero} data-testid="contador-falhas">{falhas.length >= LIMITE_FALHAS ? `${LIMITE_FALHAS}+` : falhas.length}</span> {falhas.length === 1 ? 'falha registrada' : 'falhas registradas'}
         </Chip>
       </div>
 
@@ -238,7 +242,7 @@ export default async function PaginaPainel({ searchParams }: Readonly<{ searchPa
                   {falhas.map((f) => (
                     <tr key={f.id}>
                       <td className={styles.mono}>{formatarDataHora(f.criadoEm)}</td>
-                      <td>{ROTULO_ORIGEM[f.origem] ?? f.origem}</td>
+                      <td>{ROTULO_ORIGEM[f.origem as OrigemFalha] ?? f.origem}</td>
                       <td>{f.fluxo ? (ROTULO_TIPO[f.fluxo] ?? f.fluxo) : '—'}</td>
                       <td>{f.mensagem}</td>
                     </tr>
