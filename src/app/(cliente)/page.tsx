@@ -1,4 +1,7 @@
 import Link from 'next/link'
+import { EstadoVazio } from '@/componentes/base/EstadoVazio'
+import { Icone } from '@/componentes/base/Icones'
+import ui from '@/componentes/ui.module.css'
 import { obterBanco } from '@/db/conexao'
 import { TOKEN_RESERVA_DEMO } from '@/db/seed-demo'
 import { listarProfissionaisComServicos } from '@/db/profissionais'
@@ -24,18 +27,23 @@ export default function PaginaInicial() {
       <h1 className={styles.titulo}>Nossos profissionais</h1>
       <p className={styles.apoio}>Escolha com quem você quer agendar.</p>
       {demoSomenteLeitura() ? (
-        <p className={styles.apoio} data-testid="atalhos-demo">
-          Na demonstração: <Link href={`/reserva/${TOKEN_RESERVA_DEMO}`}>ver uma reserva de exemplo</Link> ·{' '}
-          <Link href="/painel">abrir o painel</Link>
+        <p className={styles.atalhos} data-testid="atalhos-demo">
+          <Icone nome="calendario" />
+          <span>
+            Na demonstração: <Link href={`/reserva/${TOKEN_RESERVA_DEMO}`}>ver uma reserva de exemplo</Link> ·{' '}
+            <Link href="/painel">abrir o painel</Link>
+          </span>
         </p>
       ) : null}
 
       {profissionais.length === 0 ? (
-        <p role="status">Nenhum profissional cadastrado no momento.</p>
+        <div role="status">
+          <EstadoVazio frase="Nenhum profissional cadastrado no momento." />
+        </div>
       ) : (
         <ul className={styles.lista} aria-label="Profissionais">
           {profissionais.map((p) => (
-            <li key={p.id} className={styles.cartao} data-testid="profissional">
+            <li key={p.id} className={`${ui.folha} ${styles.cartao}`} data-testid="profissional">
               <div className={styles.topo}>
                 <span className={styles.avatar} aria-hidden="true">
                   {iniciais(p.nome)}
@@ -47,12 +55,13 @@ export default function PaginaInicial() {
               </div>
               <ul className={styles.servicos} aria-label={`Serviços de ${p.nome}`}>
                 {p.servicos.map((s) => (
-                  <li key={s.id}>
-                    {s.nome} <span className={styles.duracao}>· {s.duracaoMin} min</span>
+                  <li key={s.id} className={styles.servico}>
+                    <span>{s.nome}</span>
+                    <span className={styles.duracao}>{s.duracaoMin} min</span>
                   </li>
                 ))}
               </ul>
-              <Link className={styles.agendar} href={`/agendar/${p.id}`}>
+              <Link className={`${ui.botao} ${styles.agendar}`} href={`/agendar/${p.id}`}>
                 Agendar com {p.nome.split(' ')[0]}
               </Link>
             </li>

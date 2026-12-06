@@ -3,6 +3,7 @@
   margin: 0 0 var(--espaco-2);
 }
 
+/* Grade de horários: botões em mono, com a altura mínima de alvo de toque. */
 .grade {
   list-style: none;
   margin: 0;
@@ -14,12 +15,14 @@
 
 .horario {
   width: 100%;
-  min-height: 2.75rem;
-  border: 0.0625rem solid var(--cor-borda);
+  min-height: var(--altura-alvo);
+  border: var(--espessura-contorno) solid var(--cor-contorno);
   border-radius: var(--raio);
   background: var(--cor-superficie);
   color: var(--cor-texto);
-  font: inherit;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-base);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
@@ -32,5 +35,27 @@
   background: var(--cor-primaria);
   border-color: var(--cor-primaria);
   color: var(--cor-primaria-texto);
-  font-weight: 700;
+}
+
+/* Dia sem horário: frase, folha em branco e a ação de ver o dia seguinte, centralizadas. */
+.dia_vazio {
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-2);
+}
+
+.dia_vazio > div {
+  width: 100%;
+}
+
+.alerta {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.alerta__texto {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  margin: 0;
 }

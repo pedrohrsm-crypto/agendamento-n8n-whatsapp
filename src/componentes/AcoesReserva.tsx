@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { formatarDataExtenso, formatarHora } from '@/lib/tempo'
 import { MENSAGEM_HORARIO_OCUPADO, postarJson } from './api-cliente'
+import { Icone } from './base/Icones'
 import styles from './reserva.module.css'
 import { SeletorHorario } from './SeletorHorario'
 import ui from './ui.module.css'
@@ -78,7 +79,8 @@ export function AcoesReserva({ token, profissionalId, servicoId, hoje, inicioAtu
   return (
     <div>
       {aviso ? (
-        <p className={ui.sucesso} role="status" data-testid="aviso-reserva">
+        <p className={`${ui.sucesso} ${styles.com_icone}`} role="status" data-testid="aviso-reserva">
+          <Icone nome="check" />
           {aviso}
         </p>
       ) : null}
@@ -88,7 +90,7 @@ export function AcoesReserva({ token, profissionalId, servicoId, hoje, inicioAtu
           <button type="button" className={ui.botao} onClick={() => abrir('reagendando')}>
             Reagendar
           </button>
-          <button type="button" className={`${ui.botao} ${ui['botao--secundario']}`} onClick={() => abrir('cancelando')}>
+          <button type="button" className={`${ui.botao} ${styles.cancelar}`} onClick={() => abrir('cancelando')}>
             Cancelar reserva
           </button>
         </div>
@@ -100,7 +102,8 @@ export function AcoesReserva({ token, profissionalId, servicoId, hoje, inicioAtu
             Escolha o novo horário
           </h3>
           {erro ? (
-            <p className={ui.alerta} role="alert">
+            <p className={`${ui.alerta} ${styles.com_icone}`} role="alert">
+              <Icone nome="alerta" />
               {erro}
             </p>
           ) : null}
@@ -117,7 +120,9 @@ export function AcoesReserva({ token, profissionalId, servicoId, hoje, inicioAtu
               setErro(null)
             }}
           />
-          <p className={ui.dica}>Horário atual: {formatarDataExtenso(inicioAtual)}, às {formatarHora(inicioAtual)}.</p>
+          <p className={ui.dica}>
+            Horário atual: {formatarDataExtenso(inicioAtual)}, às <span className={styles.mono}>{formatarHora(inicioAtual)}</span>.
+          </p>
           <div className={ui.botoes}>
             <button type="button" className={`${ui.botao} ${ui['botao--secundario']}`} onClick={() => abrir('inicial')}>
               Voltar
@@ -130,13 +135,20 @@ export function AcoesReserva({ token, profissionalId, servicoId, hoje, inicioAtu
       ) : null}
 
       {modo === 'cancelando' ? (
-        <section className={styles.painel} role="alertdialog" aria-labelledby="titulo-cancelar" aria-describedby="texto-cancelar">
-          <h3 id="titulo-cancelar" ref={titulo} tabIndex={-1}>
+        <section
+          className={`${styles.painel} ${styles['painel--perigo']}`}
+          role="alertdialog"
+          aria-labelledby="titulo-cancelar"
+          aria-describedby="texto-cancelar"
+        >
+          <h3 id="titulo-cancelar" ref={titulo} tabIndex={-1} className={styles.titulo_perigo}>
+            <Icone nome="alerta" />
             Cancelar esta reserva?
           </h3>
           <p id="texto-cancelar">O horário será liberado para outras pessoas. Para voltar a agendar, será preciso fazer uma nova reserva.</p>
           {erro ? (
-            <p className={ui.alerta} role="alert">
+            <p className={`${ui.alerta} ${styles.com_icone}`} role="alert">
+              <Icone nome="alerta" />
               {erro}
             </p>
           ) : null}
