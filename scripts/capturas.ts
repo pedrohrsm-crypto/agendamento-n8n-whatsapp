@@ -16,6 +16,8 @@ const BANCO = 'data/capturas.db'
 const SAIDA = 'docs/img'
 const QUADROS = '.capturas-quadros'
 const LIMITE_GIF_BYTES = 5 * 1024 * 1024
+/** Navegador em pt-BR e no fuso de exibição: o campo de data aparece como 15/12/2026, não 12/15/2026. */
+const CONTEXTO_BR = { locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' } as const
 const CABECALHO_N8N = { 'x-chave-n8n': CHAVE_N8N_PADRAO }
 
 function executar(comando: string, args: string[], env: Record<string, string> = {}): void {
@@ -101,14 +103,15 @@ async function main(): Promise<void> {
   if (!semBuild) executar('npx', ['next', 'build'], env)
 
   const servidor: ChildProcess = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(PORTA)], { stdio: 'inherit', env: { ...process.env, ...env } })
-  const navegador = await chromium.launch()
+  // O idioma da interface do Chromium (o campo de data) vem de `--lang` e do ambiente; `locale` do contexto sozinho não muda.
+  const navegador = await chromium.launch({ args: ['--lang=pt-BR'], env: { ...process.env, LANG: 'pt_BR.UTF-8', LANGUAGE: 'pt_BR' } })
   try {
     await esperarServidor()
     const data = dataDaquiA(9)
 
     // ---------- Prints (1280 px e 360 px) ----------
     for (const [rotulo, largura, altura] of [['1280', 1280, 800], ['360', 360, 740]] as const) {
-      const contexto = await navegador.newContext({ viewport: { width: largura, height: altura }, deviceScaleFactor: rotulo === '360' ? 2 : 1 })
+      const contexto = await navegador.newContext({ viewport: { width: largura, height: altura }, deviceScaleFactor: rotulo === '360' ? 2 : 1, ...CONTEXTO_BR })
       const page = await contexto.newPage()
       await page.goto(BASE)
       await expect(page.getByTestId('profissional')).toHaveCount(4)
@@ -128,7 +131,7 @@ async function main(): Promise<void> {
     }
 
     // ---------- Fluxo completo (prints 03 a 06 em 1280 px e quadros do GIF) ----------
-    const contexto = await navegador.newContext({ viewport: { width: 1000, height: 620 } })
+    const contexto = await navegador.newContext({ viewport: { width: 1000, height: 620 }, ...CONTEXTO_BR })
     const page = await contexto.newPage()
     const request = contexto.request
 
@@ -209,7 +212,7 @@ async function main(): Promise<void> {
     await contexto.close()
 
     // Painel no celular.
-    const celular = await navegador.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2 })
+    const celular = await navegador.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, ...CONTEXTO_BR })
     const paginaCelular = await celular.newPage()
     await paginaCelular.goto(`${BASE}/painel?data=${data}`)
     await expect(paginaCelular.getByTestId('caixa-whatsapp')).toBeVisible()

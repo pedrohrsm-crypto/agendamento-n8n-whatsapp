@@ -121,8 +121,8 @@ Abra <http://localhost:3000>. Na primeira requisição o app cria `data/app.db`,
 docker compose up --build
 ```
 
-App em <http://localhost:3000> e n8n em <http://localhost:5678>, com os 4 fluxos importados e ativados
-(o `registro-falhas` é chamado como *error workflow*). Reserve uma hora e veja a confirmação chegar à caixa do
+App em <http://localhost:3000> e n8n em <http://localhost:5678>, com os 4 fluxos importados e 3 ativados
+(o `registro-falhas` é o *error workflow*, chamado pelos outros três). Reserve uma hora e veja a confirmação chegar à caixa do
 WhatsApp no painel. Para ver uma falha, reserve com um telefone terminado em `0000`.
 
 Variáveis em [`.env.example`](.env.example). Para falar com o WhatsApp de verdade: `WHATSAPP_MODO=real` com
@@ -131,16 +131,17 @@ Detalhes da demonstração pública: [`docs/DEMO.md`](docs/DEMO.md).
 
 ## Testes e CI
 
-| Camada | Comando | Medido em 2026-12-06 |
+| Camada | Comando | Medido em 2026-12-06 (Node 22.23.5) |
 |---|---|---|
-| Unitários e de integração (Vitest) | `npm test` | 193 testes em 18 arquivos, 8,6 s |
+| Unitários e de integração (Vitest) | `npm test` | 193 testes em 18 arquivos, 7,8 s |
 | Ponta a ponta (Playwright, Chromium) | `npm run e2e` | 34 execuções (cada cenário roda em 360 px e em 1280 px) |
 | Tipos e lint | `npm run typecheck` · `npm run lint` | `lint` com saída vazia (`--max-warnings=0`) |
 
 O CI (`.github/workflows/ci.yml`) roda lint, typecheck, testes, build e e2e em todo PR e na `main`, com Node 22.
 O cálculo de horários livres de um dia cheio (12 h de expediente, grade de 15 min, 60 ocupações) levou
-**mediana de 0,49 ms** em 200 repetições (máximo de 0,91 ms), medido com um script avulso sobre a função
-`calcularHorariosLivres`; o teste de `src/dominio/` exige menos de 50 ms.
+**mediana de 0,31 ms** em 200 repetições (máximo de 0,89 ms numa rodada e 1,10 ms noutra, Node 22.23.5, medido em
+2026-12-06 com `npm run medir:horarios`, que roda [`scripts/medir-horarios.ts`](scripts/medir-horarios.ts) sobre a
+função `calcularHorariosLivres`); o teste de `src/dominio/` exige menos de 50 ms.
 
 ## Decisões técnicas
 
