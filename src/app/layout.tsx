@@ -1,6 +1,35 @@
 import type { Metadata, Viewport } from 'next'
-import { demoSomenteLeitura } from '@/lib/demo'
+import localFont from 'next/font/local'
+import { SCRIPT_TEMA_INICIAL } from '@/componentes/base/tema'
 import './globals.css'
+
+// Fontes locais (sem CDN): os .woff2 e a licença OFL ficam em ./fontes. Títulos em Fraunces, texto em Inter,
+// horários e identificadores em JetBrains Mono. `display: swap` mostra o texto já com a fonte reserva.
+const fonteTitulo = localFont({
+  src: './fontes/fraunces-latin-700-normal.woff2',
+  weight: '700',
+  style: 'normal',
+  display: 'swap',
+  variable: '--fonte-carregada-titulo',
+})
+
+const fonteBase = localFont({
+  src: [
+    { path: './fontes/inter-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: './fontes/inter-latin-500-normal.woff2', weight: '500', style: 'normal' },
+    { path: './fontes/inter-latin-600-normal.woff2', weight: '600', style: 'normal' },
+  ],
+  display: 'swap',
+  variable: '--fonte-carregada-base',
+})
+
+const fonteMono = localFont({
+  src: './fontes/jetbrains-mono-latin-500-normal.woff2',
+  weight: '500',
+  style: 'normal',
+  display: 'swap',
+  variable: '--fonte-carregada-mono',
+})
 
 export const metadata: Metadata = {
   title: 'Agendamento — estúdio',
@@ -12,26 +41,19 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
+/** Raiz comum às duas áreas: fontes, tema aplicado antes da pintura e o atalho "Pular para o conteúdo". Cabeçalho e conteúdo vêm do layout de cada área. */
 export default function LayoutRaiz({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR">
+    // O script abaixo grava data-tema e data-area no <html> antes da hidratação; por isso o aviso é suprimido só aqui.
+    <html lang="pt-BR" className={`${fonteTitulo.variable} ${fonteBase.variable} ${fonteMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA_INICIAL }} />
+      </head>
       <body>
         <a className="pular-conteudo" href="#principal">
           Pular para o conteúdo
         </a>
-        <header className="cabecalho">
-          <div className="conteudo">
-            <p className="cabecalho__marca">Estúdio — agendamento</p>
-          </div>
-        </header>
-        {demoSomenteLeitura() ? (
-          <div className="aviso-demo" data-testid="aviso-demo">
-            <p className="conteudo">Demonstração somente leitura, com dados fictícios: navegue pelas telas; para reservar, rode localmente.</p>
-          </div>
-        ) : null}
-        <main id="principal" className="conteudo">
-          {children}
-        </main>
+        {children}
       </body>
     </html>
   )

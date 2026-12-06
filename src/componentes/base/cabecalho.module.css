@@ -1,0 +1,57 @@
+.cliente,
+.painel {
+  border-bottom: 0.0625rem solid var(--cor-borda);
+}
+
+.cliente {
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+}
+
+/* Faixa tinta do painel: as mesmas cores nos dois temas. */
+.painel {
+  background: var(--cor-faixa);
+  color: var(--cor-faixa-texto);
+  /* A faixa é tinta nos dois temas: o indicador da navegação usa o açafrão. */
+  --cor-indicador: var(--cor-indicador-faixa);
+}
+
+.interno {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-6);
+  width: 100%;
+  max-width: var(--largura-maxima);
+  margin: 0 auto;
+  padding: var(--espaco-3) var(--margem-pagina);
+}
+
+.marca {
+  color: inherit;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-h3);
+  font-weight: 700;
+  line-height: var(--altura-linha-h3);
+  text-decoration: none;
+}
+
+.sobre {
+  color: var(--cor-faixa-apoio);
+  font-size: var(--texto-pequeno);
+  line-height: var(--altura-linha-pequeno);
+}
+
+.data {
+  font-family: var(--fonte-mono);
+  font-weight: 500;
+  font-size: var(--texto-pequeno);
+}
+
+.direita {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+  margin-left: auto;
+}

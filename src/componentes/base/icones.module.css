@@ -1,0 +1,8 @@
+/* Ícones de linha, 20 de tamanho (1,25 rem), no desenho do Lucide (licença ISC). */
+.icone {
+  display: inline-block;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  vertical-align: -0.25rem;
+}
