@@ -3,7 +3,7 @@
 **Agente de área:** dev + marketing · **Classe:** estrutural · **demo: sim**
 **Delegado por:** PM agendamento-n8n-whatsapp · **Estimativa:** 1,5 h
 **Modelo da sessão:** padrão de frente — não toca migration, auth, pagamento nem segredo (D-PM9).
-**Situação:** rascunho; a seção "Do guia" é preenchida pelo PM quando o guia visual do Estúdio chegar.
+**Situação:** pronta (guia recebido em 2026-12-06 21:34 UTC).
 
 ## Objetivo (uma frase)
 Regravar prints e GIF com o visual novo e atualizar o README, mantendo as seções da D7.
@@ -20,8 +20,11 @@ Regravar prints e GIF com o visual novo e atualizar o README, mantendo as seçõ
 - [ ] `git grep -nEi '\b(sonnet|opus|haiku|anthropic)\b' -- . ':!CLAUDE.md' ':!.claude/'` vazio.
 - [ ] O deploy da demo é feito pelo PM depois do merge; a frente não mexe na Vercel.
 
-## Do guia (preenchido pelo PM)
-_Aguardando o guia visual do Estúdio: paleta claro/escuro, fontes, escala tipográfica, espaçamento, raios, componentes, tom das imagens._
+## Do guia (preenchido pelo PM em 2026-12-06)
+Leia [`guia-visual.md`](guia-visual.md) inteiro, inclusive as **Adaptações do PM** (A1–A13), que prevalecem sobre o guia.
+- Prints mostram a área do cliente no tema claro e o painel no tema escuro (padrões do guia), mais ao menos um print de cada área no tema oposto.
+- Legendas do GIF com as cores do guia, sem cobrir botões.
+- O README pode manter o nome do mensageiro (A6 vale só para as telas).
 
 ## Regras comuns (ordem do Maestro de 2026-12-06)
 - Mesmos fluxos, regras e dados; nada em `src/dominio/`, `src/servicos/`, `src/db/`, `src/adaptadores/`, `src/app/api/`.
