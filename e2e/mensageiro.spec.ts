@@ -29,7 +29,9 @@ test('nenhuma tela do cliente cita "WhatsApp" no texto visível', async ({ page,
   expect(reserva.status()).toBe(201)
   const { token } = (await reserva.json()) as { token: string }
 
-  for (const caminho of ['/', `/agendar/${alvo.profissional}`, `/reserva/${token}`]) {
+  // Inclui as páginas de "não encontrado" do cliente, também voltadas ao público.
+  const telas = ['/', `/agendar/${alvo.profissional}`, `/reserva/${token}`, '/agendar/inexistente', '/reserva/token-inexistente', '/rota-inexistente']
+  for (const caminho of telas) {
     await page.goto(caminho)
     await expect(page.locator('main#principal')).toBeVisible()
     const textoVisivel = await page.evaluate(() => document.body.innerText)

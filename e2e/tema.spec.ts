@@ -79,8 +79,8 @@ test('a navegação marca a página atual com aria-current', async ({ page }) =>
   await expect(navegacao.getByRole('link', { name: 'Área do cliente' })).not.toHaveAttribute('aria-current', /.+/)
 })
 
-test('"Pular para o conteúdo" leva ao conteúdo principal nas duas áreas', async ({ page }) => {
-  for (const caminho of ['/', '/painel']) {
+test('"Pular para o conteúdo" leva ao conteúdo principal nas duas áreas e na página 404', async ({ page }) => {
+  for (const caminho of ['/', '/painel', '/rota-inexistente']) {
     await page.goto(caminho)
     await expect(page.getByRole('link', { name: 'Pular para o conteúdo' })).toHaveAttribute('href', '#principal')
     await expect(page.locator('main#principal')).toHaveCount(1)

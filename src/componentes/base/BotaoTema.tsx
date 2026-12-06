@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useSyncExternalStore } from 'react'
 import { Icone } from './Icones'
 import estilos from './botao-tema.module.css'
 import { chaveTema, resolverTema, TEMA_PADRAO, type Area, type Tema } from './tema'
@@ -24,13 +24,14 @@ function lerGuardado(area: Area): string | null {
 }
 
 /**
- * Alterna claro/escuro da área. O script em linha do layout raiz já aplicou o tema antes da pintura; o efeito
+ * Alterna claro/escuro da área. O script em linha do layout raiz já aplicou o tema antes da pintura; o efeito de layout
  * só refaz isso quando a navegação entre áreas troca de layout sem recarregar a página.
  */
 export function BotaoTema({ area }: Readonly<{ area: Area }>) {
   const tema = useSyncExternalStore(assinar, temaAtual, () => TEMA_PADRAO[area])
 
-  useEffect(() => {
+  // Antes da pintura: ao navegar de uma área para outra sem recarregar, a página já abre no tema certo.
+  useLayoutEffect(() => {
     document.documentElement.dataset.tema = resolverTema(area, lerGuardado(area))
     document.documentElement.dataset.area = area
   }, [area])
