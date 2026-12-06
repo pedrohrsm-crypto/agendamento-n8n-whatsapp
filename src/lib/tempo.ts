@@ -130,3 +130,14 @@ const formatadorExtenso = new Intl.DateTimeFormat('pt-BR', {
 export function formatarDataExtenso(entrada: Date | string): string {
   return formatadorExtenso.format(paraData(entrada))
 }
+
+/**
+ * Janela [00:00 local do dia, 00:00 local do dia seguinte) em instantes UTC. O fim vem do início do
+ * dia seguinte (e não de "+24 h"), então a janela continua certa se o fuso voltar a ter horário de verão.
+ */
+export function janelaDoDiaLocal(data: string): { de: Date; ate: Date } {
+  const de = localParaUtc(data, '00:00')
+  const [ano, mes, dia] = data.split('-').map(Number) as [number, number, number]
+  const seguinte = new Date(Date.UTC(ano, mes - 1, dia + 1)).toISOString().slice(0, 10)
+  return { de, ate: localParaUtc(seguinte, '00:00') }
+}

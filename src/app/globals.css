@@ -10,6 +10,14 @@
   --cor-foco: #b45309;
   --cor-erro: #b42318;
   --cor-sucesso: #166534;
+  /* F3: tokens das páginas de agendamento */
+  --cor-primaria-suave: #e6f0fa;
+  --cor-erro-fundo: #fdecea;
+  --cor-erro-contraste: #ffffff;
+  --cor-sucesso-fundo: #e7f5ec;
+  --cor-aviso-fundo: #fff4e0;
+  --cor-aviso-borda: #d9a441;
+  --sombra-cartao: 0 0.0625rem 0.125rem rgb(31 41 51 / 8%);
 
   --fonte-base: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --texto-pequeno: 0.875rem;
@@ -41,6 +49,13 @@
     --cor-foco: #fbbf24;
     --cor-erro: #fda29b;
     --cor-sucesso: #86efac;
+    --cor-primaria-suave: #1c3047;
+    --cor-erro-fundo: #3b1a17;
+    --cor-erro-contraste: #2a0b08;
+    --cor-sucesso-fundo: #12301f;
+    --cor-aviso-fundo: #3a2c0f;
+    --cor-aviso-borda: #b4802a;
+    --sombra-cartao: 0 0.0625rem 0.125rem rgb(0 0 0 / 40%);
   }
 }
 
@@ -96,6 +111,16 @@ a {
   font-size: var(--texto-grande);
   font-weight: 700;
   margin: 0;
+}
+
+.aviso-demo {
+  background: var(--cor-aviso-fundo);
+  border-bottom: 0.0625rem solid var(--cor-aviso-borda);
+}
+
+.aviso-demo p {
+  margin: 0 auto;
+  font-size: var(--texto-pequeno);
 }
 
 .pular-conteudo {
