@@ -121,8 +121,17 @@ Abra <http://localhost:3000>. Na primeira requisição o app cria `data/app.db`,
 docker compose up --build
 ```
 
-App em <http://localhost:3000> e n8n em <http://localhost:5678>, com os 4 fluxos importados e 3 ativados
-(o `registro-falhas` é o *error workflow*, chamado pelos outros três). Reserve uma hora e veja a confirmação chegar à caixa do
+App em <http://localhost:3000> e n8n em <http://localhost:5678>.
+
+> **O que foi e o que não foi medido:** a subida real com o n8n **não foi registrada nesta versão** (nenhuma das
+> sessões de construção tinha o daemon do Docker). Foram validados só: a configuração
+> (`docker compose config -q`), a estrutura dos fluxos contra o contrato (`n8n/fluxos.test.ts`) e as rotas do app
+> (testes de integração). O passo a passo abaixo continua valendo; se algo divergir ao rodar, o `n8n/importar.sh`
+> e o log do contêiner `n8n` mostram onde.
+
+Comportamento esperado do `n8n/importar.sh` a cada subida (não medido): importar os 4 fluxos de `n8n/fluxos/` e
+ativar 3 (`confirmacao`, `lembretes` e `reagendamento-cancelamento`); o `registro-falhas` fica sem ativar, porque
+é o *error workflow*, chamado pelos outros três. Reserve uma hora e veja a confirmação chegar à caixa do
 WhatsApp no painel. Para ver uma falha, reserve com um telefone terminado em `0000`.
 
 Variáveis em [`.env.example`](.env.example). Para falar com o WhatsApp de verdade: `WHATSAPP_MODO=real` com
