@@ -74,10 +74,10 @@ async function tirarOverlays(page: Page): Promise<void> {
   })
 }
 
-async function imprimir(page: Page, arquivo: string, fullPage = false, alTopo = true): Promise<void> {
+async function imprimir(page: Page, arquivo: string, fullPage = false, rolarAoTopo = true): Promise<void> {
   await tirarOverlays(page)
   // Depois de um clique a página pode ficar rolada e o cabeçalho sai cortado: volta ao topo, salvo quando o print mira uma seção.
-  if (alTopo) await page.evaluate(() => window.scrollTo(0, 0))
+  if (rolarAoTopo) await page.evaluate(() => window.scrollTo(0, 0))
   await page.screenshot({ path: join(SAIDA, arquivo), fullPage })
 }
 
@@ -152,7 +152,7 @@ async function main(): Promise<void> {
       await imprimir(page, `01-inicio-claro-${rotulo}.png`, rotulo === '360')
       await reservaAteHorario(page)
       await semRolagemHorizontal(page)
-      await imprimir(page, `02-horario-claro-${rotulo}.png`)
+      await imprimir(page, `02-horario-claro-${rotulo}.png`, rotulo === '360') // 360 px: página inteira, com o cabeçalho e a grade de horários
       await contexto.close()
     }
 
@@ -168,7 +168,7 @@ async function main(): Promise<void> {
       await imprimir(page, '01-inicio-escuro-360.png', true)
       await reservaAteHorario(page)
       await semRolagemHorizontal(page)
-      await imprimir(page, '02-horario-escuro-360.png')
+      await imprimir(page, '02-horario-escuro-360.png', true)
       await contexto.close()
     }
 
@@ -185,7 +185,7 @@ async function main(): Promise<void> {
     await page.getByRole('button', { name: 'Continuar' }).click()
     await page.getByLabel('Nome').fill('Cliente Exemplo')
     await page.getByLabel('Telefone com DDD e país').fill('+5511900000001')
-    await imprimir(page, '03-dados-claro-1280.png')
+    await imprimir(page, '03-dados-claro-1280.png', false, false) // sem rolar ao topo: os botões do rodapé do formulário ficam no quadro
     await page.getByRole('button', { name: 'Confirmar reserva' }).click()
     await expect(page.getByRole('heading', { name: 'Reserva confirmada' })).toBeVisible()
     await quadro(page, aux, '3. Reserva criada: o evento vai para a fila (outbox)')
@@ -258,8 +258,9 @@ async function main(): Promise<void> {
       await expect(paginaCelular.getByTestId('caixa-whatsapp')).toBeVisible()
       await expect(paginaCelular.locator('html')).toHaveAttribute('data-tema', tema)
       await semRolagemHorizontal(paginaCelular)
-      // Seção da caixa de mensagens com o título rente ao topo (sem pedaço de outra seção cortado em cima).
-      await paginaCelular.evaluate(() => document.getElementById('titulo-mensagens')?.scrollIntoView({ block: 'start' }))
+      // Clica na aba "Mensagens": o endereço muda, a seção sobe e a aba atual acompanha (`aria-current`).
+      await paginaCelular.getByRole('link', { name: 'Mensagens', exact: true }).click()
+      await expect(paginaCelular.getByRole('link', { name: 'Mensagens', exact: true })).toHaveAttribute('aria-current', 'location')
       await imprimir(paginaCelular, `05-painel-${tema}-360.png`, false, false)
       await celular.close()
     }

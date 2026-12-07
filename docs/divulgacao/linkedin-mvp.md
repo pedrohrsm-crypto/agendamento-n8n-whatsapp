@@ -1,5 +1,5 @@
 <!-- Rascunho para o Pedro colar no LinkedIn. Segue docs/frentes/modelo-post-linkedin.md. -->
-# Post no LinkedIn — agendamento-n8n-whatsapp — MVP — 2026-12-06
+# Post no LinkedIn — agendamento-n8n-whatsapp — MVP — 2026-12-07
 
 > Autor do rascunho: agente da frente readme-demo (dev + marketing) · Onde fica: `docs/divulgacao/linkedin-mvp.md` do projeto
 > Projeto: pessoal · Repositório: público · Pode publicar? **Sim**, depois de o PM integrar o PR da frente e de o Pedro ver a demonstração no ar (o link do post depende dela)
@@ -62,7 +62,7 @@ Code: https://github.com/pedrohrsm-crypto/agendamento-n8n-whatsapp
 | 3 passos da reserva | `src/componentes/FluxoAgendamento.tsx` e `e2e/agendamento.spec.ts` (Serviço, Data e horário, Seus dados) | 2026-12-06 |
 | 4 fluxos no n8n | `ls n8n/fluxos/*.json` (4 arquivos) | 2026-12-06 |
 | cerca de 0,3 ms por dia cheio | `npm run medir:horarios` (Node 22.23.5): mediana 0,27 ms nas duas rodadas; máximo 1,53 ms e 0,89 ms em 200 repetições (12 h de expediente, 60 ocupações) | 2026-12-07 |
-| 193 testes | `npm test` → "Tests 291 passed (291)", 24 arquivos, Node 22.23.5 | 2026-12-07 |
-| 34 execuções de e2e | `npx playwright test --list` → "Total: 72 tests in 9 files" (cada cenário roda nos projetos de 360 px e de 1280 px); suíte inteira verde (72 passed, `npm run e2e`): ver o PR | 2026-12-07 |
+| 291 testes | `npm test` → "Tests 291 passed (291)", 24 arquivos, Node 22.23.5 | 2026-12-07 |
+| 72 execuções de e2e | `npx playwright test --list` → "Total: 72 tests in 9 files" (cada cenário roda nos projetos de 360 px e de 1280 px); suíte inteira verde (72 passed, `npm run e2e`): ver o PR | 2026-12-07 |
 | CI em todo PR | `.github/workflows/ci.yml` (`pull_request` e `push` na `main`); últimas execuções `success` em `gh api repos/.../actions/runs` | 2026-12-06 |
 | demonstração no ar, somente leitura | `curl`: `/` e `/painel` respondem 200; `POST /api/agendamentos` responde 403 `demo_somente_leitura` | 2026-12-06 |
