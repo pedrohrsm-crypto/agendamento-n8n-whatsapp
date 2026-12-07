@@ -1,8 +1,11 @@
 // Gera o bloco de links das capturas para o corpo do PR, a partir do SHA da ponta da branch de capturas.
 // Uso: npx tsx scripts/links-capturas.ts <branch-de-capturas> <pasta>
 //      ex.: npx tsx scripts/links-capturas.ts front/visual-painel-capturas capturas/painel
+//      npx tsx scripts/links-capturas.ts --validar   (lê um corpo de PR na entrada padrão e reprova linha de link fora do regex)
+//      ex.: gh api repos/<dono>/<repo>/pulls/<n> --jq .body | npx tsx scripts/links-capturas.ts --validar
 // Cada linha precisa ser um link Markdown limpo, sem crases (guarda da segunda ocorrência, #32 e #33).
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -17,6 +20,16 @@ export const REPOSITORIO = 'pedrohrsm-crypto/agendamento-n8n-whatsapp'
 
 /** Linha válida: `- [nome](https://...)`, sem espaço nem crase dentro do endereço. */
 export const LINHA_VALIDA = /^- \[[^\]]+\]\(https:\/\/[^ `)]+\)$/
+
+/** Linha que parece link de captura (endereço `/blob/` do repositório ou imagem `.png`), com ou sem crase. */
+export function ehLinhaDeCaptura(linha: string): boolean {
+  return /\/blob\/|\.png\b/.test(linha)
+}
+
+/** Linhas de captura de um corpo de PR que não passam no regex (vazio = tudo certo). */
+export function validarCorpo(corpo: string): string[] {
+  return linhasInvalidas(corpo.split(/\r?\n/).filter(ehLinhaDeCaptura))
+}
 
 export function linhaDeLink(sha: string, caminho: string): string {
   const curto = sha.slice(0, TAMANHO_SHA_NO_LINK)
@@ -43,7 +56,16 @@ function git(args: string[]): string {
   return r.stdout.trim()
 }
 
+function validar(): void {
+  const corpo = readFileSync(0, 'utf8')
+  const ruins = validarCorpo(corpo)
+  if (ruins.length > 0) throw new Error(`Linhas de captura fora do formato (${ruins.length}):\n${ruins.join('\n')}`)
+  const total = corpo.split(/\r?\n/).filter(ehLinhaDeCaptura).length
+  console.log(`OK: ${total} linhas de captura dentro do formato`)
+}
+
 function principal(): void {
+  if (process.argv[2] === '--validar') return validar()
   const [branch, pasta] = process.argv.slice(2)
   if (!branch || !pasta) throw new Error('Uso: links-capturas.ts <branch-de-capturas> <pasta>')
   const sha = git(['rev-parse', branch])

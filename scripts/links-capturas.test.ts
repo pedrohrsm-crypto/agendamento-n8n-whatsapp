@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { gerarBloco, linhaDeLink, linhasInvalidas } from './links-capturas'
+import { gerarBloco, linhaDeLink, linhasInvalidas, validarCorpo } from './links-capturas'
 
 const SHA = '26aa42f40f5b1ae82cfab1af2a6eff262facee0f'
 
@@ -24,5 +24,16 @@ describe('links das capturas', () => {
     expect(() => gerarBloco('main', ['a.png'])).toThrow(/SHA inválido/)
     expect(() => gerarBloco(SHA, ['pasta/com`crase.png'])).toThrow(/fora do formato/)
     expect(gerarBloco(SHA, ['a/b.png', 'a/c.png']).split('\n')).toHaveLength(2)
+  })
+
+  it('--validar: aprova um corpo de PR só com linhas limpas e reprova a linha plantada com crase', () => {
+    const limpa = linhaDeLink(SHA, 'docs/img/01-inicio-claro-1280.png')
+    const corpo = `## O que muda\nTexto livre sem imagem.\n\n${limpa}\n${limpa.replace('01-inicio', '02-horario')}\n`
+    expect(validarCorpo(corpo)).toEqual([])
+    const plantada = '- [03-dados](`https://github.com/pedrohrsm-crypto/agendamento-n8n-whatsapp/blob/26aa42f40f5b/docs/img/03-dados-claro-1280.png`)'
+    expect(validarCorpo(`${corpo}${plantada}\n`)).toEqual([plantada])
+    // Variante da mesma classe: o endereço solto entre crases, sem o formato de lista.
+    const solta = '`https://github.com/pedrohrsm-crypto/agendamento-n8n-whatsapp/blob/26aa42f40f5b/docs/img/a.png`'
+    expect(validarCorpo(solta)).toEqual([solta])
   })
 })
