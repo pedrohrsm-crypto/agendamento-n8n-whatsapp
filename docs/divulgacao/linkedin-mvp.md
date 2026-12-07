@@ -53,7 +53,7 @@ Code: https://github.com/pedrohrsm-crypto/agendamento-n8n-whatsapp
 #n8n #WhatsApp #NextJS #Automation #Portfolio
 
 ## Imagem sugerida
-`docs/img/fluxo.gif` (reserva → mensagem no painel → reagendamento → cancelamento) ou, se o GIF não rodar no feed, `docs/img/06-painel-final-1280.png`. As duas saem de `scripts/capturas.ts` e só mostram dados fictícios (nomes e telefones mascarados).
+`docs/img/fluxo.gif` (reserva → mensagem no painel → reagendamento → cancelamento) ou, se o GIF não rodar no feed, `docs/img/06-painel-final-escuro-1280.png`. As duas saem de `scripts/capturas.ts` e só mostram dados fictícios (nomes e telefones mascarados).
 
 ## Fontes dos números
 | Número no texto | Fonte (comando, PR, relatório) | Data |

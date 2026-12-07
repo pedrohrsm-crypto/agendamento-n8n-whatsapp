@@ -35,5 +35,7 @@ describe('links das capturas', () => {
     // Variante da mesma classe: o endereço solto entre crases, sem o formato de lista.
     const solta = '`https://github.com/pedrohrsm-crypto/agendamento-n8n-whatsapp/blob/26aa42f40f5b/docs/img/a.png`'
     expect(validarCorpo(solta)).toEqual([solta])
+    // Texto livre que só cita um arquivo não é link de captura: sem falso alarme.
+    expect(validarCorpo('Regravei os .png em docs/img/ e a imagem ![x](docs/img/a.png).')).toEqual([])
   })
 })

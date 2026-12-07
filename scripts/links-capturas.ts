@@ -21,9 +21,9 @@ export const REPOSITORIO = 'pedrohrsm-crypto/agendamento-n8n-whatsapp'
 /** Linha válida: `- [nome](https://...)`, sem espaço nem crase dentro do endereço. */
 export const LINHA_VALIDA = /^- \[[^\]]+\]\(https:\/\/[^ `)]+\)$/
 
-/** Linha que parece link de captura (endereço `/blob/` do repositório ou imagem `.png`), com ou sem crase. */
+/** Linha que se apresenta como link de captura: item de lista com link Markdown, ou endereço `https://` entre crases. Texto livre que só cita um `.png` não conta. */
 export function ehLinhaDeCaptura(linha: string): boolean {
-  return /\/blob\/|\.png\b/.test(linha)
+  return /^\s*[-*]\s*\[/.test(linha) || /`https?:\/\//.test(linha)
 }
 
 /** Linhas de captura de um corpo de PR que não passam no regex (vazio = tudo certo). */
@@ -61,6 +61,7 @@ function validar(): void {
   const ruins = validarCorpo(corpo)
   if (ruins.length > 0) throw new Error(`Linhas de captura fora do formato (${ruins.length}):\n${ruins.join('\n')}`)
   const total = corpo.split(/\r?\n/).filter(ehLinhaDeCaptura).length
+  if (total === 0) throw new Error('Nenhuma linha de captura no corpo: entrada vazia ou fora do formato esperado (nada foi conferido)')
   console.log(`OK: ${total} linhas de captura dentro do formato`)
 }
 

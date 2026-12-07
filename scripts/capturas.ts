@@ -8,6 +8,7 @@ import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium, expect, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test'
+import { chaveTema, type Area, type Tema } from '../src/componentes/base/tema'
 import { CHAVE_N8N_PADRAO } from '../src/lib/config'
 
 const PORTA = 3200
@@ -18,9 +19,6 @@ const QUADROS = '.capturas-quadros'
 const LIMITE_GIF_BYTES = 5 * 1024 * 1024
 /** Navegador em pt-BR e no fuso de exibição: o campo de data aparece como 15/12/2026, não 12/15/2026. */
 const CONTEXTO_BR = { locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' } as const
-/** Tema por área: o cliente abre no claro e o painel no escuro; a chave é a mesma de `src/componentes/base/tema.ts`. */
-type Tema = 'claro' | 'escuro'
-type Area = 'cliente' | 'painel'
 const CABECALHO_N8N = { 'x-chave-n8n': CHAVE_N8N_PADRAO }
 
 function executar(comando: string, args: string[], env: Record<string, string> = {}): void {
@@ -60,13 +58,18 @@ async function semRolagemHorizontal(page: Page): Promise<void> {
 
 /** Guarda a escolha de tema da área no navegador antes da primeira pintura (a mesma do botão de tema do app). */
 async function definirTema(contexto: BrowserContext, area: Area, tema: Tema): Promise<void> {
-  await contexto.addInitScript(([chave, valor]) => localStorage.setItem(chave as string, valor as string), [`tema:${area}`, tema])
+  await contexto.addInitScript(([chave, valor]) => {
+    try {
+      localStorage.setItem(chave as string, valor as string)
+    } catch {
+      /* sem armazenamento, vale o padrão da área */
+    }
+  }, [chaveTema(area), tema])
 }
 
-/** Tira o que não faz parte da tela (portais de desenvolvimento do Next, restos de legenda) antes de cada print. */
+/** Tira o que não faz parte da tela (portais de desenvolvimento do Next) antes de cada print. */
 async function tirarOverlays(page: Page): Promise<void> {
   await page.evaluate(() => {
-    document.getElementById('legenda-gif')?.remove()
     document.querySelectorAll('nextjs-portal, [data-nextjs-toast], [data-nextjs-dialog-overlay]').forEach((e) => e.remove())
   })
 }
@@ -86,8 +89,8 @@ async function quadro(page: Page, aux: Page, texto: string): Promise<void> {
   const png = (await page.screenshot()).toString('base64')
   const [numero, ...resto] = texto.split(' ')
   const largura = page.viewportSize()?.width ?? 1280
-  await aux.setViewportSize({ width: largura, height: 120 })
-  await aux.setContent(`<body style="margin:0;background:#0F1320"><img style="display:block;width:100%" src="data:image/png;base64,${png}"><div style="box-sizing:border-box;padding:14px 20px;font:600 26px/1.3 system-ui,sans-serif;color:#F4E5C8;background:#0F1320;border-top:3px solid #F0A202"><span style="color:#F0A202">${numero}</span> ${resto.join(' ')}</div></body>`)
+  await aux.setViewportSize({ width: largura, height: 120 }) // a faixa tem altura fixa (2 linhas): todos os quadros saem do mesmo tamanho
+  await aux.setContent(`<body style="margin:0;background:#0F1320"><img style="display:block;width:100%" src="data:image/png;base64,${png}"><div style="box-sizing:border-box;height:104px;padding:14px 20px;font:600 26px/1.3 system-ui,sans-serif;color:#F4E5C8;background:#0F1320;border-top:3px solid #F0A202"><span style="color:#F0A202">${numero}</span> ${resto.join(' ')}</div></body>`)
   numeroQuadro += 1
   await aux.screenshot({ path: join(QUADROS, `q${String(numeroQuadro).padStart(2, '0')}.png`), fullPage: true })
 }
