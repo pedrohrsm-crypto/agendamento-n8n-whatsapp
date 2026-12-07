@@ -7,7 +7,8 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { chromium, expect, type APIRequestContext, type Page } from '@playwright/test'
+import { chromium, expect, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test'
+import { chaveTema, type Area, type Tema } from '../src/componentes/base/tema'
 import { CHAVE_N8N_PADRAO } from '../src/lib/config'
 
 const PORTA = 3200
@@ -55,25 +56,45 @@ async function semRolagemHorizontal(page: Page): Promise<void> {
   if (sobra > 0) throw new Error(`Rolagem horizontal de ${sobra}px em ${page.url()}`)
 }
 
-/** Faixa de legenda só nos quadros do GIF (nos prints a tela fica como o usuário a vê). */
-async function legenda(page: Page, texto: string): Promise<void> {
-  await page.evaluate((t) => {
-    document.getElementById('legenda-gif')?.remove()
-    const el = document.createElement('div')
-    el.id = 'legenda-gif'
-    el.textContent = t
-    el.setAttribute('style', 'position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 16px;font:600 26px system-ui,sans-serif;background:#1b2a41;color:#fff;text-align:center')
-    document.body.appendChild(el)
-  }, texto)
+/** Guarda a escolha de tema da área no navegador antes da primeira pintura (a mesma do botão de tema do app). */
+async function definirTema(contexto: BrowserContext, area: Area, tema: Tema): Promise<void> {
+  await contexto.addInitScript(([chave, valor]) => {
+    try {
+      localStorage.setItem(chave as string, valor as string)
+    } catch {
+      /* sem armazenamento, vale o padrão da área */
+    }
+  }, [chaveTema(area), tema])
 }
 
+/** Tira o que não faz parte da tela (portais de desenvolvimento do Next) antes de cada print. */
+async function tirarOverlays(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    document.querySelectorAll('nextjs-portal, [data-nextjs-toast], [data-nextjs-dialog-overlay]').forEach((e) => e.remove())
+  })
+}
+
+async function imprimir(page: Page, arquivo: string, fullPage = false, rolarAoTopo = true): Promise<void> {
+  await tirarOverlays(page)
+  // Depois de um clique a página pode ficar rolada e o cabeçalho sai cortado: volta ao topo, salvo quando o print mira uma seção.
+  if (rolarAoTopo) await page.evaluate(() => window.scrollTo(0, 0))
+  await page.screenshot({ path: join(SAIDA, arquivo), fullPage })
+}
+
+/**
+ * Quadro do GIF: o print da tela com a legenda numa faixa **embaixo**, fora da tela. A faixa aumenta a imagem em vez de
+ * se sobrepor a ela, então nunca cobre botão. Cores do guia: tinta `#0F1320`, areia `#F4E5C8`, açafrão `#F0A202`.
+ */
 let numeroQuadro = 0
-async function quadro(page: Page, texto: string): Promise<void> {
-  await legenda(page, texto)
+async function quadro(page: Page, aux: Page, texto: string): Promise<void> {
+  await tirarOverlays(page)
+  const png = (await page.screenshot()).toString('base64')
+  const [numero, ...resto] = texto.split(' ')
+  const largura = page.viewportSize()?.width ?? 1280
+  await aux.setViewportSize({ width: largura, height: 120 }) // a faixa tem altura fixa (2 linhas): todos os quadros saem do mesmo tamanho
+  await aux.setContent(`<body style="margin:0;background:#0F1320"><img style="display:block;width:100%" src="data:image/png;base64,${png}"><div style="box-sizing:border-box;height:104px;padding:14px 20px;font:600 26px/1.3 system-ui,sans-serif;color:#F4E5C8;background:#0F1320;border-top:3px solid #F0A202"><span style="color:#F0A202">${numero}</span> ${resto.join(' ')}</div></body>`)
   numeroQuadro += 1
-  await page.screenshot({ path: join(QUADROS, `q${String(numeroQuadro).padStart(2, '0')}.png`) })
-  // A legenda é só do GIF: os prints seguintes não podem sair com ela cobrindo a tela.
-  await page.evaluate(() => document.getElementById('legenda-gif')?.remove())
+  await aux.screenshot({ path: join(QUADROS, `q${String(numeroQuadro).padStart(2, '0')}.png`), fullPage: true })
 }
 
 /** Reduz o PNG para 8 bits com paleta (ffmpeg), sem mudar o tamanho da imagem. */
@@ -111,15 +132,8 @@ async function main(): Promise<void> {
     await esperarServidor()
     const data = dataDaquiA(9)
 
-    // ---------- Prints (1280 px e 360 px) ----------
-    for (const [rotulo, largura, altura] of [['1280', 1280, 800], ['360', 360, 740]] as const) {
-      const contexto = await navegador.newContext({ viewport: { width: largura, height: altura }, deviceScaleFactor: rotulo === '360' ? 2 : 1, ...CONTEXTO_BR })
-      const page = await contexto.newPage()
-      await page.goto(BASE)
-      await expect(page.getByTestId('profissional')).toHaveCount(4)
-      await semRolagemHorizontal(page)
-      await page.screenshot({ path: join(SAIDA, `01-inicio-${rotulo}.png`), fullPage: rotulo === '360' })
-
+    // ---------- Prints do cliente (tema claro) e do painel (tema escuro), 1280 px e 360 px ----------
+    const reservaAteHorario = async (page: Page): Promise<void> => {
       await page.getByRole('link', { name: 'Agendar com Ana' }).click()
       await page.getByRole('button', { name: /^Escova/ }).click()
       await page.getByRole('button', { name: 'Continuar' }).click()
@@ -127,33 +141,54 @@ async function main(): Promise<void> {
       const grade = page.getByTestId('grade-horarios').getByRole('button')
       await expect(grade.first()).toBeVisible()
       await grade.nth(2).click()
+    }
+    for (const [rotulo, largura, altura] of [['1280', 1280, 800], ['360', 360, 740]] as const) {
+      const contexto = await navegador.newContext({ viewport: { width: largura, height: altura }, deviceScaleFactor: rotulo === '360' ? 2 : 1, ...CONTEXTO_BR })
+      const page = await contexto.newPage()
+      await page.goto(BASE)
+      await expect(page.getByTestId('profissional')).toHaveCount(4)
+      await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro')
       await semRolagemHorizontal(page)
-      await page.screenshot({ path: join(SAIDA, `02-horario-${rotulo}.png`) })
+      await imprimir(page, `01-inicio-claro-${rotulo}.png`, rotulo === '360')
+      await reservaAteHorario(page)
+      await semRolagemHorizontal(page)
+      await imprimir(page, `02-horario-claro-${rotulo}.png`, rotulo === '360') // 360 px: página inteira, com o cabeçalho e a grade de horários
+      await contexto.close()
+    }
+
+    // Um print de cada área no tema oposto (a escolha do botão de tema, guardada no navegador).
+    {
+      const contexto = await navegador.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, ...CONTEXTO_BR })
+      await definirTema(contexto, 'cliente', 'escuro')
+      const page = await contexto.newPage()
+      await page.goto(BASE)
+      await expect(page.getByTestId('profissional')).toHaveCount(4)
+      await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro')
+      await semRolagemHorizontal(page)
+      await imprimir(page, '01-inicio-escuro-360.png', true)
+      await reservaAteHorario(page)
+      await semRolagemHorizontal(page)
+      await imprimir(page, '02-horario-escuro-360.png', true)
       await contexto.close()
     }
 
     // ---------- Fluxo completo (prints 03 a 06 em 1280 px e quadros do GIF) ----------
     const contexto = await navegador.newContext({ viewport: { width: 1280, height: 800 }, ...CONTEXTO_BR })
     const page = await contexto.newPage()
+    const aux = await (await navegador.newContext({ deviceScaleFactor: 1 })).newPage()
     const request = contexto.request
 
     await page.goto(BASE)
-    await quadro(page, '1. Cliente escolhe o profissional')
-    await page.getByRole('link', { name: 'Agendar com Ana' }).click()
-    await page.getByRole('button', { name: /^Escova/ }).click()
-    await page.getByRole('button', { name: 'Continuar' }).click()
-    await page.getByLabel('Data', { exact: true }).fill(data)
-    const grade = page.getByTestId('grade-horarios').getByRole('button')
-    await expect(grade.first()).toBeVisible()
-    await grade.nth(2).click()
-    await quadro(page, '2. Horários livres vêm da regra do app (e da agenda externa)')
+    await quadro(page, aux, '1. Cliente escolhe o profissional')
+    await reservaAteHorario(page)
+    await quadro(page, aux, '2. Horários livres vêm da regra do app (e da agenda externa)')
     await page.getByRole('button', { name: 'Continuar' }).click()
     await page.getByLabel('Nome').fill('Cliente Exemplo')
     await page.getByLabel('Telefone com DDD e país').fill('+5511900000001')
-    await page.screenshot({ path: join(SAIDA, '03-dados-1280.png') })
+    await imprimir(page, '03-dados-claro-1280.png', false, false) // sem rolar ao topo: os botões do rodapé do formulário ficam no quadro
     await page.getByRole('button', { name: 'Confirmar reserva' }).click()
     await expect(page.getByRole('heading', { name: 'Reserva confirmada' })).toBeVisible()
-    await quadro(page, '3. Reserva criada: o evento vai para a fila (outbox)')
+    await quadro(page, aux, '3. Reserva criada: o evento vai para a fila (outbox)')
     const caminho = (await page.getByTestId('link-reserva').getAttribute('href')) ?? ''
 
     // Uma segunda reserva, com telefone que falha de propósito, para o painel mostrar o registro de falhas.
@@ -179,16 +214,17 @@ async function main(): Promise<void> {
     if ((await comoON8n(request, idOk, 'confirmacao')) !== 200) throw new Error('A confirmação deveria devolver 200')
     if ((await comoON8n(request, idFalha, 'confirmacao')) !== 502) throw new Error('A confirmação do telefone ...0000 deveria devolver 502')
     await page.goto(`${BASE}/painel?data=${data}`)
+    await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro')
     await expect(page.getByTestId('mensagem').filter({ hasText: 'Falhou' })).toHaveCount(1)
-    await page.screenshot({ path: join(SAIDA, '05-painel-1280.png'), fullPage: true })
+    await imprimir(page, '05-painel-escuro-1280.png', true)
     await page.evaluate(() => document.getElementById('titulo-mensagens')?.scrollIntoView())
-    await quadro(page, '4. O n8n pede a confirmação; a mensagem aparece na caixa do WhatsApp (simulada)')
+    await quadro(page, aux, '4. O n8n pede a confirmação; a mensagem aparece na caixa de mensagens (simulada)')
 
     // Reagendar.
     await page.goto(`${BASE}${caminho}`)
-    await expect(page.getByTestId('reserva-situacao')).toHaveText('Confirmada')
-    await page.screenshot({ path: join(SAIDA, '04-reserva-1280.png') })
-    await quadro(page, '5. O cliente abre o link da reserva')
+    await expect(page.getByTestId('reserva-situacao')).toHaveText('Agendado')
+    await imprimir(page, '04-reserva-claro-1280.png')
+    await quadro(page, aux, '5. O cliente abre o link da reserva')
     await page.getByRole('button', { name: 'Reagendar' }).click()
     await page.getByLabel('Data', { exact: true }).fill(data)
     const nova = page.getByTestId('grade-horarios').getByRole('button')
@@ -196,33 +232,38 @@ async function main(): Promise<void> {
     await nova.last().click()
     await page.getByRole('button', { name: 'Confirmar novo horário' }).click()
     await expect(page.getByTestId('aviso-reserva')).toContainText('Reserva reagendada')
-    await quadro(page, '6. Reagendamento: o horário antigo volta a ficar livre')
+    await quadro(page, aux, '6. Reagendamento: o horário antigo volta a ficar livre')
     await comoON8n(request, idOk, 'reagendamento')
 
     // Cancelar.
     await page.getByRole('button', { name: 'Cancelar reserva' }).click()
     await page.getByRole('button', { name: 'Sim, cancelar reserva' }).click()
     await expect(page.getByTestId('reserva-cancelada')).toBeVisible()
-    await quadro(page, '7. Cancelamento')
+    await quadro(page, aux, '7. Cancelamento')
     await comoON8n(request, idOk, 'cancelamento')
 
     await page.goto(`${BASE}/painel?data=${data}`)
     await expect(page.getByTestId('mensagem').filter({ hasText: 'Cancelamento' })).toHaveCount(1)
-    await page.screenshot({ path: join(SAIDA, '06-painel-final-1280.png'), fullPage: true })
+    await imprimir(page, '06-painel-final-escuro-1280.png', true)
     await page.evaluate(() => document.getElementById('titulo-mensagens')?.scrollIntoView())
-    await quadro(page, '8. Painel: confirmação, reagendamento e cancelamento enviados; uma falha registrada')
+    await quadro(page, aux, '8. Painel: confirmação, reagendamento e cancelamento enviados; uma falha registrada')
     await contexto.close()
 
-    // Painel no celular.
-    const celular = await navegador.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, ...CONTEXTO_BR })
-    const paginaCelular = await celular.newPage()
-    await paginaCelular.goto(`${BASE}/painel?data=${data}`)
-    await expect(paginaCelular.getByTestId('caixa-whatsapp')).toBeVisible()
-    await semRolagemHorizontal(paginaCelular)
-    await paginaCelular.getByRole('heading', { name: /Caixa do WhatsApp/ }).scrollIntoViewIfNeeded()
-    await paginaCelular.evaluate(() => window.scrollBy(0, -8))
-    await paginaCelular.screenshot({ path: join(SAIDA, '05-painel-360.png'), fullPage: false })
-    await celular.close()
+    // Painel no celular: escuro (padrão da área) e claro (tema oposto).
+    for (const tema of ['escuro', 'claro'] as const) {
+      const celular = await navegador.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, ...CONTEXTO_BR })
+      if (tema === 'claro') await definirTema(celular, 'painel', 'claro')
+      const paginaCelular = await celular.newPage()
+      await paginaCelular.goto(`${BASE}/painel?data=${data}`)
+      await expect(paginaCelular.getByTestId('caixa-whatsapp')).toBeVisible()
+      await expect(paginaCelular.locator('html')).toHaveAttribute('data-tema', tema)
+      await semRolagemHorizontal(paginaCelular)
+      // Clica na aba "Mensagens": o endereço muda, a seção sobe e a aba atual acompanha (`aria-current`).
+      await paginaCelular.getByRole('link', { name: 'Mensagens', exact: true }).click()
+      await expect(paginaCelular.getByRole('link', { name: 'Mensagens', exact: true })).toHaveAttribute('aria-current', 'location')
+      await imprimir(paginaCelular, `05-painel-${tema}-360.png`, false, false)
+      await celular.close()
+    }
   } finally {
     await navegador.close()
     servidor.kill('SIGTERM')
