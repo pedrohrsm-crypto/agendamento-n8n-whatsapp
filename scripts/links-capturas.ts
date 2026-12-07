@@ -1,23 +1,27 @@
 // Gera o bloco de links das capturas para o corpo do PR, a partir do SHA da ponta da branch de capturas.
 // Uso: npx tsx scripts/links-capturas.ts <branch-de-capturas> <pasta>
 //      ex.: npx tsx scripts/links-capturas.ts front/visual-painel-capturas capturas/painel
-// Cada linha precisa ser um link limpo, sem crases (guarda da segunda ocorrência, #32 e #33).
+// Cada linha precisa ser um link Markdown limpo, sem crases (guarda da segunda ocorrência, #32 e #33).
 import { spawnSync } from 'node:child_process'
 import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+/**
+ * O endereço usa o SHA abreviado (12 caracteres), que o GitHub resolve para o mesmo commit. Motivo: ao gravar o corpo do
+ * PR por `gh api`, o ambiente reescreve com crases os endereços que carregam o SHA inteiro (40 hex) em parte das linhas
+ * (4 de 20 no #33, sempre as mesmas); com 12 caracteres as 20 chegaram limpas.
+ */
+export const TAMANHO_SHA_NO_LINK = 12
+
 export const REPOSITORIO = 'pedrohrsm-crypto/agendamento-n8n-whatsapp'
 
-/**
- * Linha válida: `- nome: <https://...>` (autolink), sem espaço nem crase dentro do endereço.
- * Motivo do formato: ao gravar o corpo do PR por `gh api`, o ambiente reescreve o endereço de `[nome](url)` e de `[1]: url`
- * com crases (o defeito do #32 e do #33); o autolink entre ângulos chega inteiro e vira link no GitHub.
- */
-export const LINHA_VALIDA = /^- [^\s`<>[\]]+: <https:\/\/[^\s`<>]+>$/
+/** Linha válida: `- [nome](https://...)`, sem espaço nem crase dentro do endereço. */
+export const LINHA_VALIDA = /^- \[[^\]]+\]\(https:\/\/[^ `)]+\)$/
 
 export function linhaDeLink(sha: string, caminho: string): string {
+  const curto = sha.slice(0, TAMANHO_SHA_NO_LINK)
   const nome = basename(caminho).replace(/\.[^.]+$/, '')
-  return `- ${nome}: <https://github.com/${REPOSITORIO}/blob/${sha}/${caminho}>`
+  return `- [${nome}](https://github.com/${REPOSITORIO}/blob/${curto}/${caminho})`
 }
 
 /** Devolve as linhas que não passam na validação (vazio = tudo certo). */
