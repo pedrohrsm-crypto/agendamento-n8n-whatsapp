@@ -21,7 +21,7 @@ O que tem dentro:
 • 4 fluxos no n8n (JSON): confirmação, lembretes de 24 h e 2 h, reagendamento/cancelamento e registro de falhas
 • Bloqueio de horário vindo da agenda externa; a regra de horários livres mora num lugar só (um dia cheio calcula em cerca de 0,3 ms)
 • WhatsApp e Google Agenda por adaptador, com modo simulado: roda sem chave
-• 193 testes, 34 execuções de e2e (360 px e 1280 px) e CI em todo PR
+• 291 testes, 72 execuções de e2e (360 px e 1280 px) e CI em todo PR
 
 Decisões de que mais gosto: o app decide o quê e o n8n decide quando; os eventos saem por um outbox gravado na mesma transação da reserva; e os lembretes são idempotentes: repetir a chamada não manda mensagem duas vezes.
 
@@ -41,7 +41,7 @@ What's inside:
 • 4 n8n workflows exported as JSON: confirmation, 24 h and 2 h reminders, reschedule/cancel, and failure logging
 • Slot blocking from an external calendar, with the free-slot rule in a single place (a full day computes in about 0.3 ms)
 • WhatsApp and Google Calendar behind adapters with a simulated mode: it runs with no keys at all
-• 193 automated tests, 34 e2e runs at 360 px and 1280 px, and CI on every PR
+• 291 automated tests, 72 e2e runs at 360 px and 1280 px, and CI on every PR
 
 Decisions I like most: the app decides what and n8n decides when; events leave through an outbox written in the same transaction as the booking; reminders are idempotent, so a repeated call never sends twice.
 
@@ -61,8 +61,8 @@ Code: https://github.com/pedrohrsm-crypto/agendamento-n8n-whatsapp
 | 4 profissionais | `npm run db:seed` imprime "4 profissionais, 10 serviços, 24 expedientes" | 2026-12-06 |
 | 3 passos da reserva | `src/componentes/FluxoAgendamento.tsx` e `e2e/agendamento.spec.ts` (Serviço, Data e horário, Seus dados) | 2026-12-06 |
 | 4 fluxos no n8n | `ls n8n/fluxos/*.json` (4 arquivos) | 2026-12-06 |
-| cerca de 0,3 ms por dia cheio | `npm run medir:horarios` (Node 22.23.5): mediana 0,31 ms nas duas rodadas; máximo 0,89 ms e 1,10 ms em 200 repetições (12 h de expediente, 60 ocupações) | 2026-12-06 |
-| 193 testes | `npm test` → "Tests 193 passed (193)", 18 arquivos, Node 22.23.5 | 2026-12-06 |
-| 34 execuções de e2e | `npx playwright test --list` → "Total: 34 tests in 5 files" (cada cenário roda nos projetos de 360 px e de 1280 px); suíte inteira verde: ver o PR | 2026-12-06 |
+| cerca de 0,3 ms por dia cheio | `npm run medir:horarios` (Node 22.23.5): mediana 0,27 ms nas duas rodadas; máximo 1,53 ms e 0,89 ms em 200 repetições (12 h de expediente, 60 ocupações) | 2026-12-07 |
+| 193 testes | `npm test` → "Tests 291 passed (291)", 24 arquivos, Node 22.23.5 | 2026-12-07 |
+| 34 execuções de e2e | `npx playwright test --list` → "Total: 72 tests in 9 files" (cada cenário roda nos projetos de 360 px e de 1280 px); suíte inteira verde (72 passed, `npm run e2e`): ver o PR | 2026-12-07 |
 | CI em todo PR | `.github/workflows/ci.yml` (`pull_request` e `push` na `main`); últimas execuções `success` em `gh api repos/.../actions/runs` | 2026-12-06 |
 | demonstração no ar, somente leitura | `curl`: `/` e `/painel` respondem 200; `POST /api/agendamentos` responde 403 `demo_somente_leitura` | 2026-12-06 |

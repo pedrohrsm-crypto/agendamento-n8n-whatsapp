@@ -153,13 +153,13 @@ Detalhes da demonstração pública: [`docs/DEMO.md`](docs/DEMO.md).
 
 | Camada | Comando | Medido em 2026-12-07 (Node 22.23.5) |
 |---|---|---|
-| Unitários e de integração (Vitest) | `npm test` | 291 testes em 24 arquivos, 6,9 a 7,3 s em três rodadas |
+| Unitários e de integração (Vitest) | `npm test` | 291 testes em 24 arquivos |
 | Ponta a ponta (Playwright, Chromium) | `npm run e2e` | 72 execuções (cada cenário roda em 360 px e em 1280 px) |
 | Tipos e lint | `npm run typecheck` · `npm run lint` | `lint` com saída vazia (`--max-warnings=0`) |
 
 O CI (`.github/workflows/ci.yml`) roda lint, typecheck, testes, build e e2e em todo PR e na `main`, com Node 22.
 O cálculo de horários livres de um dia cheio (12 h de expediente, grade de 15 min, 60 ocupações) levou
-**mediana de 0,29 ms** em 200 repetições (máximo de 1,00 ms, Node 22.23.5, medido em
+**mediana de 0,27 ms** em 200 repetições (máximo de 1,53 ms e de 0,89 ms em duas rodadas, Node 22.23.5, medido em
 2026-12-07 com `npm run medir:horarios`, que roda [`scripts/medir-horarios.ts`](scripts/medir-horarios.ts) sobre a
 função `calcularHorariosLivres`); o teste de `src/dominio/` exige menos de 50 ms.
 

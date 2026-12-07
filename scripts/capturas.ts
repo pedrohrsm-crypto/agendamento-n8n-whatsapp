@@ -74,8 +74,10 @@ async function tirarOverlays(page: Page): Promise<void> {
   })
 }
 
-async function imprimir(page: Page, arquivo: string, fullPage = false): Promise<void> {
+async function imprimir(page: Page, arquivo: string, fullPage = false, alTopo = true): Promise<void> {
   await tirarOverlays(page)
+  // Depois de um clique a página pode ficar rolada e o cabeçalho sai cortado: volta ao topo, salvo quando o print mira uma seção.
+  if (alTopo) await page.evaluate(() => window.scrollTo(0, 0))
   await page.screenshot({ path: join(SAIDA, arquivo), fullPage })
 }
 
@@ -256,9 +258,9 @@ async function main(): Promise<void> {
       await expect(paginaCelular.getByTestId('caixa-whatsapp')).toBeVisible()
       await expect(paginaCelular.locator('html')).toHaveAttribute('data-tema', tema)
       await semRolagemHorizontal(paginaCelular)
-      await paginaCelular.getByRole('heading', { name: /Caixa de mensagens/ }).scrollIntoViewIfNeeded()
-      await paginaCelular.evaluate(() => window.scrollBy(0, -8))
-      await imprimir(paginaCelular, `05-painel-${tema}-360.png`)
+      // Seção da caixa de mensagens com o título rente ao topo (sem pedaço de outra seção cortado em cima).
+      await paginaCelular.evaluate(() => document.getElementById('titulo-mensagens')?.scrollIntoView({ block: 'start' }))
+      await imprimir(paginaCelular, `05-painel-${tema}-360.png`, false, false)
       await celular.close()
     }
   } finally {
