@@ -9,7 +9,7 @@
 Regravar prints e GIF com o visual novo e atualizar o README, mantendo as seções da D7.
 
 ## Fronteira
-- **Toca:** `docs/img/` (prints e `fluxo.gif`), `scripts/capturas.ts` (só se um seletor mudou), `README.md` (legendas, data de conferência e números medidos).
+- **Toca:** `docs/img/` (prints e `fluxo.gif`), `scripts/capturas.ts` (seletores e textos que mudaram: o título do painel agora é "Caixa de mensagens (simulada)", e os temas por área), `scripts/links-capturas.ts` (modo `--validar`), `README.md` (legendas, data de conferência e números medidos).
 - **Não toca:** `src/`, `e2e/`, `n8n/`, `.github/`.
 
 ## Critério de aceite (verificável)
@@ -18,6 +18,9 @@ Regravar prints e GIF com o visual novo e atualizar o README, mantendo as seçõ
 - [ ] Capturas em pt-BR: `locale` e `timezoneId` no contexto **e** `--lang`/`LANG`/`LANGUAGE` no launch; overlays retirados antes de cada print.
 - [ ] README com as mesmas seções da D7; todo número vem de comando rodado, com a data.
 - [ ] `git grep -nEi '\b(sonnet|opus|haiku|anthropic)\b' -- . ':!CLAUDE.md' ':!.claude/'` vazio.
+- [ ] `scripts/capturas.ts` volta a rodar de ponta a ponta com as telas novas (hoje procura "Caixa do WhatsApp", que saiu na V3).
+- [ ] **Guarda dos links publicada** (achado da revisão do #33): `scripts/links-capturas.ts --validar` lê um corpo de PR pela entrada padrão e reprova qualquer linha de link fora do regex; teste visto falhar; use-o no próprio PR depois do PATCH (`gh api .../pulls/<n> --jq .body | npx tsx scripts/links-capturas.ts --validar`).
+- [ ] Números do README (testes, e2e) medidos de novo nesta árvore, com a data.
 - [ ] O deploy da demo é feito pelo PM depois do merge; a frente não mexe na Vercel.
 
 ## Do guia (preenchido pelo PM em 2026-12-06)
