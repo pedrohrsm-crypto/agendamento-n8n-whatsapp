@@ -21,9 +21,9 @@ export const REPOSITORIO = 'pedrohrsm-crypto/agendamento-n8n-whatsapp'
 /** Linha válida: `- [nome](https://...)`, sem espaço nem crase dentro do endereço. */
 export const LINHA_VALIDA = /^- \[[^\]]+\]\(https:\/\/[^ `)]+\)$/
 
-/** Linha que se apresenta como link de captura: item de lista com link Markdown, ou endereço `https://` entre crases. Texto livre que só cita um `.png` não conta. */
+/** Linha que se apresenta como link de captura: item de lista com link Markdown (`- [nome](...)`, não a caixa de seleção `- [x] texto`), ou endereço `https://` entre crases. Texto livre que só cita um `.png` não conta. */
 export function ehLinhaDeCaptura(linha: string): boolean {
-  return /^\s*[-*]\s*\[/.test(linha) || /`https?:\/\//.test(linha)
+  return /^\s*[-*]\s*\[[^\]]*\]\(/.test(linha) || /`https?:\/\//.test(linha)
 }
 
 /** Linhas de captura de um corpo de PR que não passam no regex (vazio = tudo certo). */
