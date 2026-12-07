@@ -73,7 +73,7 @@ test('painel: reserva, confirmação na caixa do WhatsApp simulada, falha de pro
 
   // Sem n8n no e2e, os eventos ficam pendentes e as falhas aparecem no painel.
   await expect(page.getByTestId('eventos-pendentes')).toContainText('agendamento.criado')
-  await expect(page.getByTestId('falhas')).toContainText('whatsapp')
+  await expect(page.getByTestId('falhas')).toContainText('Mensageiro')
 
   const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(sobra).toBeLessThanOrEqual(0)
