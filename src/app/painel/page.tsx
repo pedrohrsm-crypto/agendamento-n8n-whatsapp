@@ -106,10 +106,10 @@ export default async function PaginaPainel({ searchParams }: Readonly<{ searchPa
       <AbasPainel abas={ABAS} />
 
       <form className={styles.filtro} method="get" action="/painel">
-        <label>
-          Dia
-          <input type="date" name="data" defaultValue={data} required />
-        </label>
+        <div className={`${ui.campo} ${styles.campoFiltro}`}>
+          <label htmlFor="filtro-data">Dia</label>
+          <input id="filtro-data" type="date" name="data" defaultValue={data} required />
+        </div>
         <button type="submit" className={ui.botao}>
           Ver dia
         </button>
@@ -127,7 +127,7 @@ export default async function PaginaPainel({ searchParams }: Readonly<{ searchPa
               </li>
             )
             return (
-              <article key={p.id} className={styles.cartao} data-testid="painel-profissional">
+              <article key={p.id} className={`${ui.folha} ${styles.cartao}`} data-testid="painel-profissional">
                 <h3>{p.nome}</h3>
                 {itens.length === 0 ? (
                   <>
@@ -167,7 +167,7 @@ export default async function PaginaPainel({ searchParams }: Readonly<{ searchPa
                     para <span className={styles.mono}>{mascararTelefone(m.telefone)}</span>
                   </span>
                   <span className={styles.mono}>{formatarDataHora(m.criadoEm)}</span>
-                  <Chip variante="neutro">modo {m.modo}</Chip>
+                  <Chip variante="neutro" icone="relogio">modo {m.modo}</Chip>
                   {m.status === 'enviada' ? (
                     <Chip variante="sucesso" icone="check">
                       Enviada
