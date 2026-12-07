@@ -1,5 +1,19 @@
+/* Painel: só variáveis de globals.css; tamanhos em rem. O indicador da aba ativa vem de ui.module.css (.aba). */
+.pagina {
+  display: block;
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3) var(--espaco-6);
+}
+
 .titulo {
   font-size: var(--texto-titulo);
+  line-height: var(--altura-linha-h1);
   margin: 0 0 var(--espaco-2);
 }
 
@@ -8,35 +22,38 @@
   margin: 0 0 var(--espaco-6);
 }
 
+.numero,
+.mono,
+.hora {
+  font-family: var(--fonte-mono);
+  font-weight: 500;
+}
+
+/* Abas de pasta: no desktop, em linha sobre a folha; no celular, menu fixo na base com alvo de 44. */
+.abas ul {
+  display: flex;
+  gap: var(--espaco-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.abas a {
+  justify-content: center;
+  text-align: center;
+}
+
 .filtro {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
   gap: var(--espaco-3);
-  margin-bottom: var(--espaco-6);
+  margin: var(--espaco-4) 0 var(--espaco-6);
 }
 
-.filtro label {
-  display: grid;
-  gap: var(--espaco-1);
-  font-size: var(--texto-pequeno);
-}
-
-.filtro input,
-.filtro button {
-  font: inherit;
-  padding: var(--espaco-2) var(--espaco-3);
-  border: 0.0625rem solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-superficie);
-  color: var(--cor-texto);
-}
-
-.filtro button {
-  background: var(--cor-primaria);
-  color: var(--cor-primaria-texto);
-  border-color: var(--cor-primaria);
-  cursor: pointer;
+.filtro .campoFiltro {
+  margin-bottom: 0;
+  width: auto;
 }
 
 .secao {
@@ -44,27 +61,55 @@
 }
 
 .secao h2 {
-  font-size: var(--texto-grande);
+  font-size: var(--texto-h2);
+  line-height: var(--altura-linha-h2);
   margin: 0 0 var(--espaco-3);
 }
 
+/* Seletor de profissional: só em tela estreita. */
+.seletor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin-bottom: var(--espaco-3);
+}
+
+.seletor button {
+  min-height: var(--altura-alvo);
+  padding: var(--espaco-2) var(--espaco-4);
+  border: var(--espessura-contorno) solid var(--cor-contorno);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seletor button[aria-pressed='true'] {
+  border-color: var(--cor-indicador);
+  background: var(--cor-primaria-suave);
+}
+
+/* Em tela estreita, uma profissional por vez: faixa com rolagem interna e encaixe. */
 .grade {
-  display: grid;
+  display: flex;
   gap: var(--espaco-4);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
 }
 
 .cartao {
-  background: var(--cor-superficie);
-  border: 0.0625rem solid var(--cor-borda);
-  border-radius: var(--raio);
-  padding: var(--espaco-4);
+  flex: 0 0 100%;
+  scroll-snap-align: start;
   min-width: 0;
 }
 
 .cartao h3 {
-  margin: 0 0 var(--espaco-2);
-  font-size: var(--texto-base);
+  margin: 0 0 var(--espaco-3);
+  font-size: var(--texto-h3);
+  line-height: var(--altura-linha-h3);
 }
 
 .lista {
@@ -75,9 +120,30 @@
   gap: var(--espaco-2);
 }
 
+.lista li {
+  overflow-wrap: anywhere;
+}
+
+/* Linha "agora": atravessa a coluna em açafrão; o texto fica na cor do tema (açafrão não é texto no claro). */
+.agora {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  font-weight: 500;
+}
+
+.agora::before {
+  content: '';
+  flex: 1;
+  border-top: var(--espessura-contorno) solid var(--cor-linha-agora);
+  order: 2;
+}
+
 .vazio {
   color: var(--cor-texto-suave);
-  margin: 0;
+  margin: 0 0 var(--espaco-2);
 }
 
 .cancelado {
@@ -88,7 +154,7 @@
 .caixa {
   background: var(--cor-fundo);
   border: 0.0625rem solid var(--cor-borda);
-  border-radius: var(--raio);
+  border-radius: var(--raio-folha);
   padding: var(--espaco-3);
   display: grid;
   gap: var(--espaco-3);
@@ -99,52 +165,137 @@
 .balao {
   background: var(--cor-superficie);
   border: 0.0625rem solid var(--cor-borda);
-  border-radius: var(--raio);
-  padding: var(--espaco-3);
+  border-radius: var(--raio-folha) var(--raio-folha) var(--raio-folha) var(--espaco-1);
+  padding: var(--espaco-3) var(--espaco-4);
   margin: 0;
   overflow-wrap: anywhere;
 }
 
+/* Falha: borda tracejada, ícone e palavra no chip — não depende só da cor. */
 .balao--falhou {
   border-color: var(--cor-erro);
+  border-style: dashed;
 }
 
 .balao__meta {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--espaco-2);
   font-size: var(--texto-pequeno);
+  line-height: var(--altura-linha-pequeno);
   color: var(--cor-texto-suave);
-  margin-bottom: var(--espaco-1);
+  margin-bottom: var(--espaco-2);
 }
 
-.etiqueta {
-  font-weight: 700;
+.balao__tipo {
+  color: var(--cor-texto);
+  font-weight: 600;
 }
 
-.etiqueta--enviada {
-  color: var(--cor-sucesso);
-}
-
-.etiqueta--falhou {
+.balao__erro {
+  display: block;
+  margin-top: var(--espaco-2);
   color: var(--cor-erro);
+  font-size: var(--texto-pequeno);
+}
+
+.dicaRolagem {
+  margin-bottom: var(--espaco-2);
 }
 
 .tabela-rolagem {
   overflow-x: auto;
+  border: 0.0625rem solid var(--cor-borda);
+  border-radius: var(--raio-folha);
+  background: var(--cor-superficie);
 }
 
 .tabela {
   width: 100%;
-  min-width: 34rem;
+  min-width: 40rem;
   border-collapse: collapse;
   font-size: var(--texto-pequeno);
 }
 
-.tabela th,
+.tabela th {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  text-align: left;
+  padding: var(--espaco-2) var(--espaco-3);
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+  border-bottom: 0.0625rem solid var(--cor-borda);
+}
+
 .tabela td {
   text-align: left;
-  padding: var(--espaco-2);
+  height: var(--espaco-12);
+  padding: var(--espaco-2) var(--espaco-3);
   border-bottom: 0.0625rem solid var(--cor-borda);
-  vertical-align: top;
+  vertical-align: middle;
+}
+
+.tabela td.mono {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Celular: menu inferior fixo e espaço para ele no fim da página. */
+@media (max-width: 47.99rem) {
+  .pagina {
+    padding-bottom: calc(var(--altura-alvo) + var(--espaco-8));
+  }
+
+  .abas {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    background: var(--cor-superficie);
+    border-top: 0.0625rem solid var(--cor-borda);
+  }
+
+  .abas ul {
+    gap: 0;
+  }
+
+  .abas li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .abas a {
+    width: 100%;
+    height: 100%;
+    padding: var(--espaco-1);
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+    font-size: var(--texto-pequeno);
+    line-height: var(--altura-linha-pequeno);
+  }
+}
+
+@media (min-width: 48rem) {
+  .abas {
+    margin-bottom: calc(-1 * var(--espaco-1));
+  }
+
+  .seletor {
+    display: none;
+  }
+
+  .grade {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow-x: visible;
+  }
+
+  .dicaRolagem {
+    display: none;
+  }
 }

@@ -81,6 +81,9 @@ const PARES_NAO_TEXTO: ReadonlyArray<readonly [string, string]> = [
   ['--cor-indicador', '--cor-fundo'],
   ['--cor-indicador', '--cor-superficie'],
   ['--cor-indicador-faixa', '--cor-faixa'],
+  // Linha "agora" da agenda do painel (o açafrão sobre a superfície clara dava 2,09:1).
+  ['--cor-linha-agora', '--cor-fundo'],
+  ['--cor-linha-agora', '--cor-superficie'],
 ]
 
 // O anel de foco é duplo (A4). O contorno que separa o foco do fundo é o açafrão no escuro e a tinta no claro:

@@ -8,10 +8,17 @@ import {
   ultimasMensagens,
   type AgendamentoDoDia,
 } from '@/db/mensagens'
+import type { OrigemFalha } from '@/db/falhas'
 import { listarProfissionaisComServicos } from '@/db/profissionais'
 import { mascararNome, ocultarDadosNoTexto } from '@/lib/privacidade'
 import { mascararTelefone } from '@/lib/telefone'
 import { janelaDoDiaLocal, formatarDataHora, formatarHora, utcParaLocal } from '@/lib/tempo'
+import { Chip } from '@/componentes/base/Chip'
+import { EstadoVazio } from '@/componentes/base/EstadoVazio'
+import { Icone } from '@/componentes/base/Icones'
+import ui from '@/componentes/ui.module.css'
+import { AbasPainel, type AbaPainel } from './AbasPainel'
+import { AgendaColunas } from './AgendaColunas'
 import styles from './painel.module.css'
 
 // Painel de demonstração: sem login e só com dados fictícios. Lê o banco a cada requisição.
@@ -25,6 +32,19 @@ const ROTULO_TIPO: Record<string, string> = {
   reagendamento: 'Reagendamento',
   cancelamento: 'Cancelamento',
 }
+
+/** Canal da falha como aparece na tela: nenhum nome de plataforma de mensagens (A6); o valor gravado não muda. */
+const ROTULO_ORIGEM: Record<OrigemFalha, string> = { whatsapp: 'Mensageiro', n8n: 'n8n', app: 'Aplicativo', agenda: 'Agenda externa' }
+
+/** A página lê as últimas 20 falhas (A10, sem consulta nova): com 20, o contador diz "20+" em vez de afirmar um total que não mediu. */
+const LIMITE_FALHAS = 20
+
+const ABAS: AbaPainel[] = [
+  { id: 'agenda', rotulo: 'Agenda' },
+  { id: 'mensagens', rotulo: 'Mensagens' },
+  { id: 'eventos', rotulo: 'Eventos pendentes' },
+  { id: 'falhas', rotulo: 'Falhas' },
+]
 
 function dataValida(texto: string | undefined): string | null {
   if (!texto || !/^\d{4}-\d{2}-\d{2}$/.test(texto)) return null
@@ -61,131 +81,178 @@ export default async function PaginaPainel({ searchParams }: Readonly<{ searchPa
     texto: ocultarDadosNoTexto(m.texto, buscarParaMensagem(banco, m.agendamentoId)?.clienteNome ?? ''),
   }))
   const pendentes = eventosPendentes(banco, 20)
-  const falhas = ultimasFalhas(banco, 20)
+  const falhas = ultimasFalhas(banco, LIMITE_FALHAS)
+
+  const agora = utcParaLocal(new Date())
+  const marcarAgora = data === agora.data
+  // A linha "agora" entra antes do primeiro horário do dia que ainda não passou (hora no fuso de exibição).
+  const indiceAgora = (itens: AgendamentoDoDia[]): number => {
+    const i = itens.findIndex((a) => formatarHora(a.inicio) > agora.hora)
+    return i === -1 ? itens.length : i
+  }
 
   return (
-    <>
-      <h1 className={styles.titulo}>Painel de demonstração</h1>
-      <p className={styles.apoio}>Sem login e com dados fictícios. O WhatsApp aqui é simulado: as mensagens aparecem na caixa abaixo.</p>
+    <div className={styles.pagina}>
+      <div className={styles.topo}>
+        <div>
+          <h1 className={styles.titulo}>Painel de demonstração</h1>
+          <p className={styles.apoio}>Sem login e com dados fictícios. O envio de mensagens aqui é simulado: elas aparecem na caixa abaixo.</p>
+        </div>
+        <Chip variante={falhas.length > 0 ? 'erro' : 'neutro'} icone="alerta">
+          <span className={styles.numero} data-testid="contador-falhas">{falhas.length >= LIMITE_FALHAS ? `${LIMITE_FALHAS}+` : falhas.length}</span> {falhas.length === 1 ? 'falha registrada' : 'falhas registradas'}
+        </Chip>
+      </div>
+
+      <AbasPainel abas={ABAS} />
 
       <form className={styles.filtro} method="get" action="/painel">
-        <label>
-          Dia
-          <input type="date" name="data" defaultValue={data} required />
-        </label>
-        <button type="submit">Ver dia</button>
+        <div className={`${ui.campo} ${styles.campoFiltro}`}>
+          <label htmlFor="filtro-data">Dia</label>
+          <input id="filtro-data" type="date" name="data" defaultValue={data} required />
+        </div>
+        <button type="submit" className={ui.botao}>
+          Ver dia
+        </button>
       </form>
 
-      <section className={styles.secao} aria-labelledby="titulo-agenda">
+      <section id="agenda" className={styles.secao} aria-labelledby="titulo-agenda">
         <h2 id="titulo-agenda">Agendamentos do dia {data.split('-').reverse().join('/')}</h2>
-        <div className={styles.grade}>
+        <AgendaColunas profissionais={profissionais.map((p) => ({ id: p.id, nome: p.nome }))}>
           {profissionais.map((p) => {
             const itens = grupos.find((g) => g.id === p.id)?.itens ?? []
+            const aqui = marcarAgora ? indiceAgora(itens) : -1
+            const marca = (
+              <li key="agora" className={styles.agora} data-testid="linha-agora">
+                <span>agora {agora.hora}</span>
+              </li>
+            )
             return (
-              <article key={p.id} className={styles.cartao} data-testid="painel-profissional">
+              <article key={p.id} className={`${ui.folha} ${styles.cartao}`} data-testid="painel-profissional">
                 <h3>{p.nome}</h3>
                 {itens.length === 0 ? (
-                  <p className={styles.vazio}>Nenhum agendamento.</p>
+                  <>
+                    <p className={styles.vazio}>Nenhum agendamento.</p>
+                    {marcarAgora ? <ul className={styles.lista}>{marca}</ul> : null}
+                  </>
                 ) : (
                   <ul className={styles.lista}>
-                    {itens.map((a) => (
+                    {itens.flatMap((a, i) => [
+                      ...(i === aqui ? [marca] : []),
                       <li key={a.id} className={a.status === 'cancelado' ? styles.cancelado : undefined} data-testid="painel-agendamento" data-agendamento-id={a.id}>
-                        <strong>{formatarHora(a.inicio)}</strong> · {a.servicoNome} · {mascararNome(a.clienteNome)}
+                        <strong className={styles.hora}>{formatarHora(a.inicio)}</strong> · {a.servicoNome} · {mascararNome(a.clienteNome)}
                         {a.status === 'cancelado' ? ' (cancelado)' : ''}
-                      </li>
-                    ))}
+                      </li>,
+                    ])}
+                    {aqui === itens.length ? marca : null}
                   </ul>
                 )}
               </article>
             )
           })}
-        </div>
+        </AgendaColunas>
       </section>
 
-      <section className={styles.secao} aria-labelledby="titulo-mensagens">
-        <h2 id="titulo-mensagens">Caixa do WhatsApp (simulada)</h2>
+      <section id="mensagens" className={styles.secao} aria-labelledby="titulo-mensagens">
+        <h2 id="titulo-mensagens">Caixa de mensagens (simulada)</h2>
         {mensagens.length === 0 ? (
-          <p className={styles.vazio}>Nenhuma mensagem ainda. Faça uma reserva para ver a confirmação chegar.</p>
+          <EstadoVazio frase="Nenhuma mensagem ainda. Faça uma reserva para ver a confirmação chegar." />
         ) : (
           <div className={styles.caixa} data-testid="caixa-whatsapp">
             {mensagens.map((m) => (
               <p key={m.id} className={`${styles.balao} ${m.status === 'falhou' ? styles['balao--falhou'] : ''}`} data-testid="mensagem">
                 <span className={styles.balao__meta}>
-                  <span>{ROTULO_TIPO[m.tipo] ?? m.tipo}</span>
-                  <span>para {mascararTelefone(m.telefone)}</span>
-                  <span>{formatarDataHora(m.criadoEm)}</span>
-                  <span>modo {m.modo}</span>
-                  <span className={`${styles.etiqueta} ${styles[`etiqueta--${m.status}`]}`}>{m.status === 'enviada' ? 'Enviada' : 'Falhou'}</span>
+                  <Icone nome="balao" />
+                  <span className={styles.balao__tipo}>{ROTULO_TIPO[m.tipo] ?? m.tipo}</span>
+                  <span>
+                    para <span className={styles.mono}>{mascararTelefone(m.telefone)}</span>
+                  </span>
+                  <span className={styles.mono}>{formatarDataHora(m.criadoEm)}</span>
+                  <Chip variante="neutro" icone="relogio">modo {m.modo}</Chip>
+                  {m.status === 'enviada' ? (
+                    <Chip variante="sucesso" icone="check">
+                      Enviada
+                    </Chip>
+                  ) : (
+                    <Chip variante="erro" icone="alerta">
+                      Falhou
+                    </Chip>
+                  )}
                 </span>
                 {m.texto}
-                {m.erro ? <span className={styles.balao__meta}> Erro: {m.erro}</span> : null}
+                {m.erro ? <span className={styles.balao__erro}>Erro: {m.erro}</span> : null}
               </p>
             ))}
           </div>
         )}
       </section>
 
-      <section className={styles.secao} aria-labelledby="titulo-eventos">
+      <section id="eventos" className={styles.secao} aria-labelledby="titulo-eventos">
         <h2 id="titulo-eventos">Eventos pendentes de entrega ao n8n</h2>
         {pendentes.length === 0 ? (
-          <p className={styles.vazio}>Nenhum evento pendente.</p>
+          <EstadoVazio frase="Nenhum evento pendente." />
         ) : (
-          <div className={styles['tabela-rolagem']}>
-            <table className={styles.tabela} data-testid="eventos-pendentes">
-              <thead>
-                <tr>
-                  <th scope="col">Evento</th>
-                  <th scope="col">Agendamento</th>
-                  <th scope="col">Criado em</th>
-                  <th scope="col">Tentativas</th>
-                  <th scope="col">Último erro</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pendentes.map((e) => (
-                  <tr key={e.id}>
-                    <td>{e.tipo}</td>
-                    <td>#{e.agendamentoId}</td>
-                    <td>{formatarDataHora(e.criadoEm)}</td>
-                    <td>{e.tentativas}</td>
-                    <td>{e.ultimoErro ?? '—'}</td>
+          <>
+            <p className={`${ui.dica} ${styles.dicaRolagem}`}>Role a tabela para o lado para ver todas as colunas.</p>
+            <div className={styles['tabela-rolagem']} role="region" aria-label="Tabela de eventos pendentes (role para o lado)" tabIndex={0}>
+              <table className={styles.tabela} data-testid="eventos-pendentes">
+                <thead>
+                  <tr>
+                    <th scope="col">Evento</th>
+                    <th scope="col">Agendamento</th>
+                    <th scope="col">Criado em</th>
+                    <th scope="col">Tentativas</th>
+                    <th scope="col">Último erro</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {pendentes.map((e) => (
+                    <tr key={e.id}>
+                      <td className={styles.mono}>{e.tipo}</td>
+                      <td className={styles.mono}>#{e.agendamentoId}</td>
+                      <td className={styles.mono}>{formatarDataHora(e.criadoEm)}</td>
+                      <td className={styles.mono}>{e.tentativas}</td>
+                      <td>{e.ultimoErro ?? '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
 
-      <section className={styles.secao} aria-labelledby="titulo-falhas">
+      <section id="falhas" className={styles.secao} aria-labelledby="titulo-falhas">
         <h2 id="titulo-falhas">Falhas registradas</h2>
         {falhas.length === 0 ? (
-          <p className={styles.vazio}>Nenhuma falha registrada.</p>
+          <EstadoVazio frase="Nenhuma falha registrada." />
         ) : (
-          <div className={styles['tabela-rolagem']}>
-            <table className={styles.tabela} data-testid="falhas">
-              <thead>
-                <tr>
-                  <th scope="col">Quando</th>
-                  <th scope="col">Origem</th>
-                  <th scope="col">Fluxo</th>
-                  <th scope="col">Mensagem</th>
-                </tr>
-              </thead>
-              <tbody>
-                {falhas.map((f) => (
-                  <tr key={f.id}>
-                    <td>{formatarDataHora(f.criadoEm)}</td>
-                    <td>{f.origem}</td>
-                    <td>{f.fluxo ?? '—'}</td>
-                    <td>{f.mensagem}</td>
+          <>
+            <p className={`${ui.dica} ${styles.dicaRolagem}`}>Role a tabela para o lado para ver todas as colunas.</p>
+            <div className={styles['tabela-rolagem']} role="region" aria-label="Tabela de falhas registradas (role para o lado)" tabIndex={0}>
+              <table className={styles.tabela} data-testid="falhas">
+                <thead>
+                  <tr>
+                    <th scope="col">Quando</th>
+                    <th scope="col">Origem</th>
+                    <th scope="col">Fluxo</th>
+                    <th scope="col">Mensagem</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {falhas.map((f) => (
+                    <tr key={f.id}>
+                      <td className={styles.mono}>{formatarDataHora(f.criadoEm)}</td>
+                      <td>{ROTULO_ORIGEM[f.origem as OrigemFalha] ?? f.origem}</td>
+                      <td>{f.fluxo ? (ROTULO_TIPO[f.fluxo] ?? f.fluxo) : '—'}</td>
+                      <td>{f.mensagem}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
-    </>
+    </div>
   )
 }
