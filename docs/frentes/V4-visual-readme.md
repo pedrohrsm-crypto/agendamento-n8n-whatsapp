@@ -17,7 +17,7 @@ Regravar prints e GIF com o visual novo e atualizar o README, mantendo as seçõ
 - [ ] GIF novo ≤ 5 MB, mesmo roteiro (reserva → confirmação no painel → reagendamento → cancelamento); a legenda não cobre botão em nenhum quadro (no GIF atual, o quadro 2 cobre metade de dois).
 - [ ] Capturas em pt-BR: `locale` e `timezoneId` no contexto **e** `--lang`/`LANG`/`LANGUAGE` no launch; overlays retirados antes de cada print.
 - [ ] README com as mesmas seções da D7; todo número vem de comando rodado, com a data.
-- [ ] `git grep -nEi '\b(sonnet|opus|haiku|anthropic)\b' -- . ':!CLAUDE.md' ':!.claude/'` vazio.
+- [ ] `git grep -nEi '\b(sonne[t]|opu[s]|haik[u]|anthropi[c])\b' -- . ':!CLAUDE.md' ':!.claude/'` vazio.
 - [ ] `scripts/capturas.ts` volta a rodar de ponta a ponta com as telas novas (hoje procura "Caixa do WhatsApp", que saiu na V3).
 - [ ] **Guarda dos links publicada** (achado da revisão do #33): `scripts/links-capturas.ts --validar` lê um corpo de PR pela entrada padrão e reprova qualquer linha de link fora do regex; teste visto falhar; use-o no próprio PR depois do PATCH (`gh api .../pulls/<n> --jq .body | npx tsx scripts/links-capturas.ts --validar`).
 - [ ] Números do README (testes, e2e) medidos de novo nesta árvore, com a data.
