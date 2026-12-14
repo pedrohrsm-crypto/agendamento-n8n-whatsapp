@@ -163,6 +163,12 @@ O cálculo de horários livres de um dia cheio (12 h de expediente, grade de 15 
 2026-12-07 com `npm run medir:horarios`, que roda [`scripts/medir-horarios.ts`](scripts/medir-horarios.ts) sobre a
 função `calcularHorariosLivres`); o teste de `src/dominio/` exige menos de 50 ms.
 
+## Competências
+
+**Principais:** n8n · Automação de fluxos de trabalho · Next.js · TypeScript · Arquitetura orientada a eventos
+
+**Também usadas:** Padrão outbox · SQLite · Integração de APIs · Testes automatizados · Playwright
+
 ## Decisões técnicas
 
 - **Next.js + SQLite local.** Um único processo serve telas e API, sem servidor de banco para subir. SQLite
